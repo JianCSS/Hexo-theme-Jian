@@ -1,0 +1,14 @@
+/* 通用辅助工具类 */
+
+.no-border { border: 0; }
+.no-padding { padding: 0; }
+.rounded-full { border-radius: 100%; }
+
+.fw-bold { font-weight: bold; }
+.trend-text { font-size: 12px; }
+
+.prompt {
+  font-size: .875rem;
+  line-height: 1.25rem;
+  padding: 1rem;
+}

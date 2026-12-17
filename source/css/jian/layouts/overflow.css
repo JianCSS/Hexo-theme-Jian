@@ -1,0 +1,40 @@
+/* overflow 相关工具类 */
+
+.overflow-auto {
+    overflow: auto;
+}
+
+.overflow-hidden {
+    overflow: hidden;
+}
+
+.overflow-auto {
+    -ms-overflow-x: auto;
+    -ms-overflow-y: auto
+}
+
+.overflow-hidden {
+    overflow: hidden;
+    -ms-overflow-x: hidden;
+    -ms-overflow-y: hidden
+}
+
+.overflow-y-auto {
+    overflow-y: auto;
+    -ms-overflow-y: auto
+}
+
+.overflow-y-hidden {
+    overflow-y: hidden;
+    -ms-overflow-y: hidden
+}
+
+.overflow-x-auto {
+    overflow-x: auto;
+    -ms-overflow-x: auto
+}
+
+.overflow-x-hidden {
+    overflow-x: hidden;
+    -ms-overflow-x: hidden
+}

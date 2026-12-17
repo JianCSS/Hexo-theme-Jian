@@ -1,0 +1,167 @@
+/* 主题切换功能 */
+
+/* 主题色变量 */
+:root {
+    --theme-color: var(--blue);
+    --theme-text: var(--white);
+}
+
+/* 预设主题色类 */
+.theme-blue { 
+    --theme-color: var(--blue);
+    --theme-text: var(--white);
+}
+.theme-green { 
+    --theme-color: var(--green);
+    --theme-text: var(--white);
+}
+.theme-red { 
+    --theme-color: var(--red);
+    --theme-text: var(--white);
+}
+.theme-purple { 
+    --theme-color: var(--purple);
+    --theme-text: var(--white);
+}
+.theme-orange { 
+    --theme-color: var(--orange);
+    --theme-text: var(--white);
+}
+.theme-pink { 
+    --theme-color: var(--pink);
+    --theme-text: var(--white);
+}
+.theme-cyan { 
+    --theme-color: var(--cyan);
+    --theme-text: var(--white);
+}
+.theme-indigo { 
+    --theme-color: var(--indigo);
+    --theme-text: var(--white);
+}
+.theme-miku { 
+    --theme-color: var(--miku);
+    --theme-text: var(--white);
+}
+.theme-yellow { 
+    --theme-color: var(--yellow);
+    --theme-text: var(--dark);
+}
+
+/* 暗色模式切换按钮 */
+.theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--background);
+    border: var(--border);
+    box-shadow: var(--box-shadow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.theme-toggle:active {
+    transform: scale(0.95);
+}
+
+/* 主题色选择器（默认组件：横向换行） */
+.theme-color-picker {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.theme-color-option {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s ease;
+    padding: 0;
+    box-shadow: none;
+}
+
+.theme-color-option:hover {
+    transform: scale(1.1);
+}
+
+.theme-color-option.active {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--theme-color, var(--blue));
+  outline: none;
+}
+
+/* 主题色应用 */
+.bg-theme { 
+    background-color: var(--theme-color); 
+    color: var(--theme-text, #ffffff);
+}
+.text-theme { 
+    color: var(--theme-color); 
+}
+.border-theme { 
+    border-color: var(--theme-color); 
+}
+
+.btn-theme {
+    background-color: var(--theme-color);
+    color: var(--theme-text, white);
+    border: none;
+}
+
+.btn-theme:hover {
+    opacity: 0.9;
+}
+
+/* 主题色变体 - 浅色背景 */
+.bg-theme-light {
+    background-color: color-mix(in srgb, var(--theme-color) 15%, white);
+    color: var(--theme-color);
+}
+
+/* 主题色变体 - 深色背景 */
+.bg-theme-dark {
+    background-color: color-mix(in srgb, var(--theme-color) 85%, black);
+    color: white;
+}
+
+/* 主题文本色变体 */
+.text-theme-light { 
+    color: color-mix(in srgb, var(--theme-color) 70%, white); 
+}
+.text-theme-dark { 
+    color: color-mix(in srgb, var(--theme-color) 70%, black); 
+}
+
+/* 主题边框变体 */
+.border-theme-light {
+    border-color: color-mix(in srgb, var(--theme-color) 30%, white);
+}
+.border-theme-dark {
+    border-color: color-mix(in srgb, var(--theme-color) 70%, black);
+}
+
+/* 选中状态边框 */
+.selected-border {
+    border: 3px solid var(--theme-color);
+}
+
+/* vditor 暗色模式（原 misc） */
+.dark .vditor-reset {
+  color: #fff;
+}

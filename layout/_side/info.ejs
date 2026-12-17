@@ -1,8 +1,8 @@
-<div class="card">
-    <%- partial('_header',side) %>
-    <div class="body type-text">
-        <% for(i in side.content){ %>
-            <%- markdown(side.content[i]) %>
-        <% } %>
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div>
+      <% (side.content || []).forEach(function(line){ %>
+        <div style="margin:8px 0;color:var(--text);line-height:1.75;"><%- markdown(String(line)) %></div>
+      <% }) %>
     </div>
-</div>
+</section>

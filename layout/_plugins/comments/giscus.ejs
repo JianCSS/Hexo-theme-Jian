@@ -1,0 +1,41 @@
+<% var g = (theme.comments && theme.comments.giscus) || {}; %>
+<div id="giscus_thread">
+  <div class="comment-skeleton" aria-hidden="true">
+    <div class="sk-line sk-w40"></div><div class="sk-line"></div><div class="sk-line sk-w80"></div>
+  </div>
+</div>
+<script>
+  (function(){
+    function mount(){
+    var container = document.getElementById('giscus_thread');
+    if (!container) return;
+    container.innerHTML = '';
+    // remove old giscus script if any
+    var old = document.querySelector('script[src="https://giscus.app/client.js"][data-giscus-script]');
+    // keep script; use iframe postMessage to update if exists
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { term: window.location.pathname, theme: document.body.classList.contains('dark') ? 'dark' : '<%= g.theme || "preferred_color_scheme" %>' } } }, 'https://giscus.app');
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.setAttribute('data-repo', '<%= g.repo || "" %>');
+    s.setAttribute('data-repo-id', '<%= g.repoId || "" %>');
+    s.setAttribute('data-category', '<%= g.category || "" %>');
+    s.setAttribute('data-category-id', '<%= g.categoryId || "" %>');
+    s.setAttribute('data-mapping', '<%= g.mapping || "pathname" %>');
+    s.setAttribute('data-strict', '<%= g.strict || "0" %>');
+    s.setAttribute('data-reactions-enabled', '<%= g.reactionsEnabled || "1" %>');
+    s.setAttribute('data-emit-metadata', '<%= g.emitMetadata || "0" %>');
+    s.setAttribute('data-input-position', '<%= g.inputPosition || "bottom" %>');
+    s.setAttribute('data-theme', document.body.classList.contains('dark') ? 'dark' : '<%= g.theme || "preferred_color_scheme" %>');
+    s.setAttribute('data-lang', '<%= g.lang || config.language || "zh-CN" %>');
+    s.setAttribute('data-loading', 'lazy');
+    s.setAttribute('crossorigin', 'anonymous');
+    s.async = true;
+    container.appendChild(s);
+    }
+    setTimeout(mount, 0);
+  })();
+</script>

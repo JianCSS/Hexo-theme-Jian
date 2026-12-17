@@ -1,0 +1,42 @@
+/* 评分组件 */
+.rating {
+    display: flex;
+    flex-direction: row-reverse;
+    max-width: max-content;
+    gap: 5px;
+    justify-content: flex-end;
+}
+
+.rating input {
+    display: none;
+}
+
+.rating label {
+    font-size: 1.5rem;
+    color: var(--gray);
+    cursor: pointer;
+}
+
+.rating input:checked~label,
+.rating label:hover,
+.rating label:hover~label {
+    color: var(--yellow);
+}
+
+/* 只读评分 - 使用 span.star */
+.rating .star {
+    font-size: 1.5rem;
+    color: var(--gray);
+}
+
+.rating .star.active {
+    color: var(--yellow);
+}
+
+.rating.readonly {
+    flex-direction: row;
+}
+
+.rating.readonly .star {
+    cursor: default;
+}

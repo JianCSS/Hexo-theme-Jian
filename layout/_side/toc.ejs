@@ -1,0 +1,13 @@
+<% if (typeof page !== 'undefined' && page.content) { %>
+<%
+  var tocHtml = toc(page.content, {list_number: !!side.list_number, max_depth: side.max_depth || 3, min_depth: side.min_depth || 1});
+%>
+<% if (tocHtml && tocHtml.trim()) { %>
+<section class="side-toc-card card" style="padding:12px 14px;">
+      <%- partial('_header', {side: side}) %>
+    <div class="toc-wrap" style="font-size:0.9rem;line-height:1.8;max-height:calc(100vh - 140px);overflow:auto;padding-right:4px;">
+      <%- tocHtml %>
+    </div>
+</section>
+<% } %>
+<% } %>

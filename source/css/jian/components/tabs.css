@@ -1,0 +1,30 @@
+/* 标签页组件 */
+.tabs {
+    display: flex;
+    border-bottom: var(--border);
+    margin-bottom: 1rem;
+}
+
+.tab {
+    padding: 12px 24px;
+    cursor: pointer;
+    border: var(--border);
+    border-bottom: none;
+    border-radius: 5px 5px 0 0;
+    margin-right: 5px;
+    background: var(--bg-secondary);
+}
+
+.tab.active {
+    background: var(--background);
+    border: var(--border);
+}
+
+.tab-content {
+    display: none;
+    padding: 1rem;
+}
+
+.tab-content.active {
+    display: block;
+}

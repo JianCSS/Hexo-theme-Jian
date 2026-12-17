@@ -1,51 +1,128 @@
-<article class="cm9 c9 p9 m12">
-    <% if (page.headimg) { %>
-    <div class="headimg card">
-        <img src="<%= page.headimg %>">
+<article>
+  <% if (page.headimg) { %>
+    <img src="<%= page.headimg %>" alt="<%= page.title %>" style="width:100%;max-height:420px;object-fit:cover;display:block;border-radius:5px;margin-bottom:20px;">
+  <% } %>
+  <header>
+    <h1 style="margin:0;font-size:2rem;line-height:1.3;"><%= page.title %></h1>
+    <div class="flex flex-wrap items-center justify-between" style="gap:10px 16px;margin-top:14px;padding-bottom:18px;border-bottom:var(--border);color:var(--gray);font-size:0.875rem;">
+      <div class="flex flex-wrap items-center" style="gap:8px 16px;">
+        <%
+          var authors = [];
+          if (page.authors && page.authors.length) authors = page.authors;
+          else if (page.author) authors = [page.author];
+          else if (config.author) authors = [config.author];
+        %>
+        <% if (authors.length) { %>
+          <span><i class="bi bi-person" style="margin-right:6px;"></i>
+            <% authors.forEach(function(a, i){ %>
+              <%= (typeof a === 'string' ? a : (a.name || a)) %><%= i < authors.length - 1 ? '、' : '' %>
+            <% }) %>
+          </span>
+        <% } %>
+        <% if (page.date) { %><span><i class="bi bi-calendar3" style="margin-right:6px;"></i><%- date(page.date, "YYYY-MM-DD") %></span><% } %>
+        <% if (page.updated) { %><span><i class="bi bi-pen-to-square" style="margin-right:6px;"></i><%= __('updated') %> <%- date(page.updated, "YYYY-MM-DD") %></span><% } %>
+        <% if (page.categories && page.categories.length) { %><span><i class="bi bi-folder2" style="margin-right:6px;"></i><%- list_categories(page.categories, { show_count: false, style: 'none', separator: ', ' }) %></span><% } %>
+        <% if (page.tags && page.tags.length) { %><span><i class="bi bi-tags" style="margin-right:6px;"></i><%- list_tags(page.tags, { show_count: false, style: 'none', separator: ', ' }) %></span><% } %>
+      </div>
+      <div class="flex flex-wrap items-center" style="gap:10px 14px;">
+        <% if (theme.post && theme.post.reading_mode) { %>
+          <a href="javascript:void(0)" onclick="window.__toggleReadingMode && window.__toggleReadingMode();return false;" style="color:inherit;text-decoration:none;"><i class=\"bi bi-book\" style=\"margin-right:6px;\"></i><%= __('reading_mode') %></a>
+        <% } %>
+        <% var eg = (theme.post && theme.post.edit_on_github) || {}; if (eg.enable && eg.repo && page.source) { %>
+          <a href="<%= eg.repo.replace(/\/$/, '') %>/<%= page.source %>" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;"><i class=\"bi bi-github\" style=\"margin-right:6px;\"></i><%= __('edit') %></a>
+        <% } %>
+        <div class="dropdown hover" style="display:inline-flex;align-items:center;">
+          <a href="javascript:void(0)" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;"><i class="bi bi-share"></i><%= __('share') %></a>
+          <div class="dropdown-content" style="min-width:180px;padding:8px 0;">
+            <% var shareUrl = encodeURIComponent(page.permalink || (config.url + url_for(page.path))); var shareTitle = encodeURIComponent(page.title || config.title); %>
+            <a href="javascript:void(0)" onclick="navigator.clipboard.writeText(location.href).then(function(){if(window.Jian&&Jian.Toast)Jian.Toast('链接已复制','success')});return false;" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class=\"bi bi-link-45deg\" style=\"margin-right:8px;\"></i><%= __('copy_link') %></a>
+            <a href="https://service.weibo.com/share/share.php?url=<%= shareUrl %>&title=<%= shareTitle %>" target="_blank" rel="noopener" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class="bi bi-sina-weibo" style="margin-right:8px;"></i>微博</a>
+            <a href="https://connect.qq.com/widget/shareqq/index.html?url=<%= shareUrl %>&title=<%= shareTitle %>" target="_blank" rel="noopener" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class="bi bi-tencent-qq" style="margin-right:8px;"></i>QQ</a>
+            <a href="https://t.me/share/url?url=<%= shareUrl %>&text=<%= shareTitle %>" target="_blank" rel="noopener" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class="bi bi-telegram" style="margin-right:8px;"></i>Telegram</a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=<%= shareUrl %>" target="_blank" rel="noopener" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class="bi bi-facebook" style="margin-right:8px;"></i>Facebook</a>
+            <a href="https://twitter.com/intent/tweet?url=<%= shareUrl %>&text=<%= shareTitle %>" target="_blank" rel="noopener" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class="bi bi-twitter-x" style="margin-right:8px;"></i>X / Twitter</a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=<%= shareUrl %>" target="_blank" rel="noopener" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class="bi bi-linkedin" style="margin-right:8px;"></i>LinkedIn</a>
+            <a href="https://www.reddit.com/submit?url=<%= shareUrl %>&title=<%= shareTitle %>" target="_blank" rel="noopener" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class="bi bi-reddit" style="margin-right:8px;"></i>Reddit</a>
+            <a href="https://api.whatsapp.com/send?text=<%= shareTitle %>%20<%= shareUrl %>" target="_blank" rel="noopener" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class="bi bi-whatsapp" style="margin-right:8px;"></i>WhatsApp</a>
+          </div>
+        </div>
+      </div>
     </div>
+  </header>
+  <% var tg = (theme.plugins && theme.plugins.tianli_gpt) || {}; if (tg.enable) { %>
+    <link rel="stylesheet" href="<%= tg.css %>">
+    <script>
+      let tianliGPT_postSelector = '<%= tg.post_selector || ".article-content" %>';
+      let tianliGPT_key = '<%= tg.key || "" %>';
+      let tianliGPT_Title = '<%= tg.title || "AI 摘要" %>';
+    </script>
+    <script src="<%= tg.js %>"></script>
+  <% } %>
+  <% var postToc = toc(page.content, {list_number: false, max_depth: 3, min_depth: 1}); %>
+  <% if (postToc && postToc.trim()) { %>
+    <details class="mobile-toc" style="margin-top:20px;">
+      <summary style="cursor:pointer;font-weight:700;color:var(--text);padding:10px 0;"><i class="bi bi-list-ul" style="margin-right:8px;color:var(--theme-color);"></i><%= __('toc') %></summary>
+      <div style="padding:8px 0 0 0;line-height:1.8;font-size:0.95rem;"><%- postToc %></div>
+    </details>
+  <% } %>
+  <div class="article-content" style="margin-top:24px;line-height:1.9;">
+    <%- page.content %>
+  </div>
+
+  <%
+    var bottom = (page.bottom_components || (theme.post && theme.post.bottom) || ['copyright','related']);
+    function hasBottom(name){ return bottom && bottom.indexOf(name) !== -1; }
+  %>
+
+  <% var cc = theme.copyright || {}; var showCc = hasBottom('copyright') && (cc.enable !== false) && (page.copyright !== false); %>
+  <% if (showCc) { %>
+    <div class="post-copyright" style="margin-top:28px;padding:16px 18px;border:var(--border);border-left:4px solid var(--theme-color);border-radius:5px;background:var(--bg-secondary);">
+      <div style="font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;"><i class="bi bi-c-circle" style="color:var(--theme-color);"></i><%= __('copyright') %></div>
+      <div style="display:grid;grid-template-columns:72px 1fr;gap:8px 12px;color:var(--gray);font-size:0.9rem;line-height:1.8;">
+        <div style="color:var(--text);"><%= __('author') %></div><div><%= (page.authors && page.authors.length ? (page.authors.map(function(a){return typeof a==='string'?a:(a.name||a)}).join('、')) : (page.author || config.author || config.title)) %></div>
+        <div style="color:var(--text);"><%= __('link') %></div><div style="word-break:break-all;"><a href="<%= page.permalink || (config.url + url_for(page.path)) %>" style="color:var(--theme-color);"><%= page.permalink || (config.url + url_for(page.path)) %></a></div>
+        <div style="color:var(--text);"><%= __('license') %></div><div><% if (cc.license_url) { %><a href="<%= cc.license_url %>" target="_blank" rel="noopener" style="color:var(--theme-color);"><%= cc.license || 'CC BY-NC-SA 4.0' %></a><% } else { %><%= cc.license || 'CC BY-NC-SA 4.0' %><% } %></div>
+      </div>
+      <% if (cc.text) { %><div style="margin-top:10px;color:var(--gray);font-size:0.875rem;"><%- cc.text %></div><% } %>
+    </div>
+  <% } %>
+
+  <% if (hasBottom('related')) { %>
+    <%
+      var related = [];
+      var limit = (theme.post && theme.post.related_limit) || 6;
+      var currentTags = (page.tags || []).map(function(t){ return t.name || t; });
+      if (currentTags.length && site.posts) {
+        site.posts.each(function(p){
+          if (!p.path || p.path === page.path) return;
+          var tags = (p.tags || []).map(function(t){ return t.name || t; });
+          var score = 0;
+          tags.forEach(function(t){ if (currentTags.indexOf(t) !== -1) score++; });
+          if (score > 0) related.push({post:p, score:score});
+        });
+      }
+      related.sort(function(a,b){ return b.score - a.score || (b.post.date - a.post.date); });
+      related = related.slice(0, limit);
+    %>
+    <% if (related.length) { %>
+      <div style="margin-top:28px;padding-top:20px;border-top:var(--border);">
+        <div style="font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;"><i class="bi bi-compass" style="color:var(--theme-color);"></i>相关文章</div>
+        <div class="grid gap16">
+          <% related.forEach(function(r){ var p=r.post; %>
+            <div class="col12" style="min-width:0;">
+              <a href="<%- url_for(p.path) %>" style="display:block;padding:12px 0;text-decoration:none;color:var(--text);">
+                <div style="font-weight:600;line-height:1.5;"><%= p.title %></div>
+                <div style="margin-top:6px;color:var(--gray);font-size:0.85rem;"><%- date(p.date, 'YYYY-MM-DD') %></div>
+              </a>
+            </div>
+          <% }) %>
+        </div>
+      </div>
     <% } %>
-    <div class="card main">
-        <div class="title"><h1><%= page.title %></h1></div>
-        <div class="info">
-            <div class="metas">
-                <%
-                matels = {
-                    'date': `<i class="${theme.article.meta.date.icon}"> <span>${date(page.date, config.date_format + " " + config.time_format)}</span></i>`,
-                    'updated': `<i class="${theme.article.meta.updated.icon}"> <span>${date(page.updated, config.date_format + " " + config.time_format)}</span></i>`,
-                    'author': `<a href="${theme.article.meta.author.url}"><span>${theme.article.meta.author.name}</span></a>`
-                }
-                        for (pmeta in theme.article.top_meta) { %>
-                    <span class="meta"><%- matels[theme.article.top_meta[pmeta]] %></span>
-                <% } %>
-            </div>
-            <hr style="border-color: #ddd">
-            <% if (page.authors) {%>
-            <div class="authors" style="
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-">
-            <% for (i in page.authors) { %>
-            <a class="user-card" target="_blank" href="<%=page.authors[i].url||''%>" title="<%= page.authors[i].name %>">
-                                <img class="avatar" height="60" width="60" src="<%=page.authors[i].avatar%>">
-                                <div class="info"><p class="name"><%= page.authors[i].name.slice(0, 6) %></p>
-                            <p class="introduction"><%= page.authors[i].type.slice(0, 8) %></p>
-                        </div>
-            </a>
-            <%}%>
-            </div>
-          
-            <%}%>
-        </div>
-        <% if (theme.plugins.aiSummary.enable){ %>
-            <%- partial('_plugins/ai-summary.ejs') %>
-        <%}%>
-        <div class="content" id="post">
-            <%-page.content%>
-        </div>
-    </div>
-    <%- partial('_partial/share') %>
-    <div class="card comments">
-        <%- partial('_plugins/comments/main') %>
-    </div>
+  <% } %>
 </article>
+<% if ((theme.comments && theme.comments.enable) && page.comments !== false) { %>
+  <div style="margin-top:28px;">
+    <%- partial('_plugins/comments/main') %>
+  </div>
+<% } %>

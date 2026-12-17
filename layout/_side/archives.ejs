@@ -1,0 +1,10 @@
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div class="flex flex-col">
+      <% var years = {}; site.posts.each(function(p){ var y=date(p.date,'YYYY'); years[y]=(years[y]||0)+1; }); Object.keys(years).sort(function(a,b){return b-a}).slice(0, side.limit || 10).forEach(function(y){ %>
+        <a href="<%- url_for('/archives/' + y + '/') %>" style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:var(--border);text-decoration:none;color:var(--text);">
+          <span><%= y %></span><span class="badge bg-theme"><%= years[y] %></span>
+        </a>
+      <% }) %>
+    </div>
+</section>

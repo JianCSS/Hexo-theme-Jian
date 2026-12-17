@@ -1,212 +1,335 @@
+# Jian - A minimal, general-purpose Hexo theme built with JianCSS
+# https://github.com/Hexo-theme-Jian/Hexo-theme-Jian
+
+# =========================
+# Site / Navigation
+# =========================
 menu:
-  首页: /
-  友链: /friends/
-  标签: /tags/
-cdn:
-  npm_cdn: https://npm.elemecdn.com
-  github_cdn: https://cdn2.chuqis.com/gh
-  cdnjs: https://cdn2.chuqis.com/cdnjs
-  domain: https://cdn2.chuqis.com/gh/Fgaoxing/fgaoxing.github.io
-# 文章布局
-article:
-  pin_icon: volantis-static/media/twemoji/assets/svg/1f4cc.svg # https://cdn.jsdelivr.net/gh/twitter/twemoji@13.0/assets/svg/1f4cc.svg
-  # 文章顶部信息
-  # 从 meta_library 中取
-  top_meta: [ author, date, updated ] #启用评论数量需在此添加
-  # 文章底部信息
-  # 从 meta_library 中取
-  bottom_meta: [ updated, tags, share ]
-  # 参考资料、相关资料等 (for layout: post/docs)
-  plugins:
-    references:
-      title: 参考资料
-      icon: fa-solid fa-quote-left
-    # 在 front-matter 中:
-    #   references:
-    #     - title: 某篇文章
-    #       url: https://
-    # 即可显示此组件。
-    # ----------------
-    # 文章推荐 (for layout: post/docs)
-    # 推荐算法需要依赖中文分词工具，nodejieba只支持中英文 npm i nodejieba -S
-    recommended_article:
-      enable: false
-      layout: [ "post", "docs" ]
-      title: 推荐阅读
-      icon: fa-solid fa-bookmark
-      max_count: 6
-      placeholder_img: https://gcore.jsdelivr.net/gh/MHG-LAB/cron@gh-pages/bing/bing.jpg
-      # 不展示文章推荐
-      # front-matter 使用 skip_recommended_article: true 关闭
-      # 不在以下文件夹文章中展示文章推荐 根目录是source/
-      skip_dirs:
-        - wiki/
-    # ----------------
-    # 相关文章，需要安装插件 (for layout: post)
-    # npm i hexo-related-popular-posts
-    related_posts:
-      enable: false
-      title: 相关文章
-      icon: fa-solid fa-bookmark
-      max_count: 5
-    # 设为空则不使用文章头图
-      placeholder_img: https://gcore.jsdelivr.net/gh/MHG-LAB/cron@gh-pages/bing/bing.jpg
-    # ----------------
-    # 版权声明组件 (for layout: post)
-    copyright:
-      enable: true
-      permalink: '本文永久链接是：'
-      content:
-      - '博客内容遵循 署名-非商业性使用-相同方式共享 4.0 国际 (CC BY-NC-SA 4.0) 协议'
-      - permalink
-      # 自定义版权组件：精细到文章的版权声明
-      custom: false # 开启后替代上方内容的版权显示
-      customData:
-        default: type1  # 默认授权声明
-      #############################
-      # 你可以在文章的 front-matter 覆盖默认版权声明
-      # 配置示例（均可选）：
-      # copyright:
-      #   type: type3           # 当前文章版权声明类型
-      #   author: 张三          # 本文作者
-      #   ref:                  # 原文出处
-      #     title:              # 原文出处 - 标题
-      #     url:                # 原文出处 - 链接
-      #############################
-      rules:
-        type1:
-          text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh#" target="_blank">CC BY-NC-SA 4.0</a>
-          desc: 署名-非商业性使用-相同方式共享 4.0 国际。
-        type2:
-          text: 禁止转载引用
-          desc: 除非获得原作者的单独授权，任何第三方不得转载！
-        type3:
-          text: 原作许可协议
-          desc: 本文转载自他站，转载或引用本文时，请遵守原作许可协议！
-        type4:
-          text: 来自互联网
-          desc: 本文来自互联网，未知来源，侵权请联系删除。
-        type5:
-          text: 允许规范转载
-          desc: 转载请保留本文转载地址，著作权归作者所有！
-        type6:
-          text: 允许付费转载
-          desc: 您可以联系作者通过付费方式获得授权。
-        # 还能自行添加更多
-    # ----------------
-    # 打赏组件 (for layout: post)
-    donate:
-      enable: false
-      images:
-        - volantis-static/media/org.volantis/blog/qrcode/github@volantis.png # https://cdn.jsdelivr.net/gh/volantis-x/cdn-org/blog/qrcode/github@volantis.png
-        - volantis-static/media/org.volantis/blog/qrcode/github@volantis.png # https://cdn.jsdelivr.net/gh/volantis-x/cdn-org/blog/qrcode/github@volantis.png
-    # meta library
-  meta:
-    author:
-      avatar: https://img.yt-blog.top/png/logo.png
-      name: Fgaoxing
-      url: https://www.yt-blog.top/about/
-    # 文章创建日期
-    date:
-      icon: fa-solid fa-calendar-alt
-      title: '发布于：'
-      # 文章更新日期
-    updated:
-      icon: fa-solid fa-edit
-      title: '更新于：'
-      # 文章分类
-    category:
-      icon: fa-solid fa-folder-open
-    # 文章浏览计数
-    counter:
-      icon: fa-solid fa-eye
-      unit: '次浏览'
-    # waline 文章评论数量
-    walinecount:
-      icon: fa-solid fa-comment-dots
-      desc: '条评论' # 条评论
-    # artalk 文章评论数量
-    artalkcount:
-      icon: fa-solid fa-comment-dots
-      desc: '条评论' # 条评论
-    # 文章字数和阅读时长
-    wordcount:
-      icon_wordcount: fa-solid fa-keyboard
-      icon_duration: fa-solid fa-hourglass-half
-    # 文章标签
-    tags:
-      icon: fa-solid fa-hashtag
-    # 分享
-    share:
-      - id: qq
-        img: volantis-static/media/org.volantis/logo/128/qq.png #  https://cdn.jsdelivr.net/gh/volantis-x/cdn-org/logo/128/qq.png
-      - id: qzone
-        img: volantis-static/media/org.volantis/logo/128/qzone.png #  https://cdn.jsdelivr.net/gh/volantis-x/cdn-org/logo/128/qzone.png
-      - id: weibo
-        img: volantis-static/media/org.volantis/logo/128/weibo.png #  https://cdn.jsdelivr.net/gh/volantis-x/cdn-org/logo/128/weibo.png
-      - id: # qrcode # 当id为qrcode时需要安装插件  npm i hexo-helper-qrcode
-        img: # volantis-static/media/org.volantis/logo/128/wechat.png #  https://cdn.jsdelivr.net/gh/volantis-x/cdn-org/logo/128/wechat.png
-      - id: # telegram
-        img: # volantis-static/media/org.volantis/logo/128/telegram.png #  https://cdn.jsdelivr.net/gh/volanti
-cover:
-  type: full # half/full
-  name: Fgaoxing
-  avatar: #
-  bg_color: fff
-  bg_img: https://cdn2.chuqis.com/gh/MHG-LAB/cron@gh-pages/bing/bing.jpg
-  text_color: fff
-post_list:
-  pin_icon: https://cdn2.chuqis.com/gh/twitter/twemoji@13.0/assets/svg/1f4cc.svg
+
+avatar: /favicon.ico
+favicon:
+
+# =========================
+# Home / Hero
+# =========================
+hero:
+  enable: true
+  title: # defaults to site title
+  description: # defaults to site description
+
+index:
+  view_default: list   # list | cards
+  infinite_scroll: true   # 默认开启；设为 false 可关闭
+
+# =========================
+# Sidebar & Side Cards
+# =========================
+sidebar:
+  user: true   # bottom user block in left sidebar
+
+# side.<context> controls which cards appear on each page type.
+# side.cards defines reusable card templates.
+# Card title/placeholder/description/content support i18n objects:
+#   title: { zh-CN: "分类", en: "Categories" }
 side:
-  post: [gonggao, music, friends]
-  page: [gonggao, music, friends]
-  data:
-    gonggao:
-      type: text
-      title: 公告
-      icon:
+  post: [toc, recent, tags]
+  page: [recent]
+  home: [notice, recent, tags, stats]
+  archive: [categories, tags, stats]
+  category: [categories, recent]
+  tag: [tags, recent]
+  other: [recent]
+
+  cards:
+    profile:
+      layout: profile
+      title:
+        zh-CN: 关于
+        en: About
+      icon: bi bi-person-fill
+
+    recent:
+      layout: lastup
+      title:
+        zh-CN: 最近文章
+        en: Recent posts
+      icon: bi bi-clock-fill
+      limit: 5
+
+    tags:
+      layout: tags
+      title:
+        zh-CN: 标签
+        en: Tags
+      icon: bi bi-tags-fill
+      limit: 20
+
+    categories:
+      layout: categories
+      title:
+        zh-CN: 分类
+        en: Categories
+      icon: bi bi-folder2-open
+      limit: 20
+
+    toc:
+      layout: toc
+      title:
+        zh-CN: 目录
+        en: TOC
+      icon: bi bi-list-ul
+      max_depth: 3
+
+    archives:
+      layout: archives
+      title:
+        zh-CN: 归档
+        en: Archives
+      icon: bi bi-archive-fill
+      limit: 10
+
+    stats:
+      layout: stats
+      title:
+        zh-CN: 站点统计
+        en: Stats
+      icon: bi bi-bar-chart-fill
+
+    notify:
+      layout: notify
+      title:
+        zh-CN: 文章通知
+        en: Notifications
+      icon: bi bi-bell-fill
+      description:
+        zh-CN: 订阅后，站点有新文章时会在浏览器通知你。
+        en: Get browser notifications when new posts are published.
+
+    search:
+      layout: search
+      title:
+        zh-CN: 搜索
+        en: Search
+      icon: bi bi-search
+      placeholder:
+        zh-CN: 搜索文章...
+        en: Search posts...
+
+    notice:
+      layout: text
+      title:
+        zh-CN: 公告
+        en: Notice
+      icon: bi bi-bell-fill
       content:
-        - 本站重新进行调试，开始使用自己的主题，过程中，可能会对使用略有影响
-        - "[停更公告](/%E6%9A%82%E5%81%9C%E6%9B%B4%E6%96%B0/)"
-    lastup:
-      type: lastup
-      title: 最近文章
-        # --------------------------------------
-    # friends
-    friends:
-      type: qfriends
-      display: [desktop] # [desktop, mobile]
-      title: 友链
-      icon: fas fa-link
-      url: /friends/
-    # --------------------------------------
-    # 音乐
-    music:
-        type: music
-    
-plugins:
-  lazyload:
+        zh-CN:
+          - 欢迎来到 Jian 主题。
+        en:
+          - Welcome to Jian theme.
+
+    qfriends:
+      layout: qfriends
+      title:
+        zh-CN: 友链
+        en: Friends
+      icon: bi bi-link-45deg
+      api: ""
+
+    qstatus:
+      layout: qstatus
+      title:
+        zh-CN: 站点状态
+        en: Site Status
+      icon: bi bi-activity
+      api: ""
+
+# =========================
+# Footer
+# =========================
+footer:
+  text:
+  contact:
+  links: []
+icp:
+
+# =========================
+# Post / Page
+# =========================
+post:
+  comments: true
+  reading_mode: true
+  edit_on_github:
+    enable: false
+    repo: ""   # e.g. https://github.com/user/repo/edit/main/source/
+  bottom:
+    - copyright
+    - related
+  related_limit: 6
+
+about:
+  contacts: []
+  skills: []
+  projects: []
+  timeline: []
+
+friends:
+  enable: true      # 内置/本地友链显示开关（读取 source/_data/links.yml，兼容 friends.items）
+  data: links       # 数据文件名：source/_data/<name>.yml
+  items: []         # 兼容旧配置（不推荐，建议使用 source/_data/links.yml）
+  qexo:
+    enable: false
+    api: ""
+    apply: true     # 友链申请表单
+
+# =========================
+# Copyright / License
+# =========================
+copyright:
+  enable: true
+  license: CC BY-NC-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+  text: ""
+  copy:
+    enable: false
+    mode: append   # append | notice
+    text: "转载请注明出处：{title} - {url}"
+    toast: "已复制，已附带出处信息"
+
+# =========================
+# Comments
+# =========================
+comments:
+  enable: true
+  provider: waline   # waline | twikoo | giscus | artalk | disqus
+  waline:
+    serverURL: ""
+    lang: zh-CN
+  twikoo:
+    envId: ""
+    region: ""
+  giscus:
+    repo: ""
+    repoId: ""
+    category: ""
+    categoryId: ""
+    mapping: pathname
+    theme: preferred_color_scheme
+    lang: zh-CN
+  artalk:
+    server: ""
+    site: ""
+  disqus:
+    shortname: ""
+
+# =========================
+# Search
+# =========================
+search:
+  enable: true
+  provider: local   # local | api | algolia | google | bing | duckduckgo | custom
+  path: /search/
+  field: post       # post | all
+  content: true
+  presegment: false # true 时启用 BM25 + 滑动窗口评分（建议配合 jieba 等分词库/预分词）
+  custom_url: ""    # provider=custom 时可用，支持 {query} {site}
+  api_url: ""       # provider=api 时可用，支持 {query}/{q}
+  api_key: ""
+  algolia:
+    appId: ""
+    apiKey: ""      # Search-Only Key
+    indexName: ""
+
+# =========================
+# Analytics / Welcome / Cookie / Anti-mirror
+# =========================
+analytics:
+  busuanzi:
+    enable: false
+
+welcome:
+  enable: false
+  friend:
     enable: true
+    source: both    # local | builtin | qexo | api | both
+    api: ""         # qexo base URL / custom API
+  region:
+    enable: false
+    provider: ipwhois   # ipwhois | ipapi | custom
+    custom_api: ""
+
+cookie:
+  enable: false
+  text: "本站使用 Cookie 以提升体验。"
+  accept_text: "知道了"
+  more_text: "了解更多"
+  more_url: /about/
+
+anti_mirror:
+  enable: false
+  official_hosts: []   # e.g. ["blog.example.com"]
+  redirect: false
+  message: "检测到当前站点可能是镜像站，建议访问主站。"
+
+# =========================
+# Plugins / Appearance / Build
+# =========================
+plugins:
+  math:
+    enable: false
+    per_page: true
+  mermaid:
+    enable: false
+    per_page: true
+  litebox:
+    enable: true
+    css: https://cdn.jsdelivr.net/npm/@oblivionocean/litebox@latest/dist/index.css
+    js: https://cdn.jsdelivr.net/npm/@oblivionocean/litebox@latest/dist/index.min.js
   highlight:
     enable: true
-    js: /js/highlight.min.js
-    css: https://jsd.onmicrosoft.cn/gh/dracula/highlightjs@master/dracula.css
-  music:
-    #  js:
-    #   aplayer: https://unpkg.com/aplayer@1.10/dist/APlayer.min.js
-    #   meting: https://unpkg.com/meting@2.0/dist/Meting.min.js
-    # css: https://unpkg.com/aplayer@1.10/dist/APlayer.min.css
-    server: tencent   # netease(网易云音乐), tencent(QQ音乐), kugou(酷狗音乐), xiami(虾米音乐), baidu(百度音乐)
-    type: playlist    # song(歌曲), playlist(播放列表), album(册), search(搜索), artist(艺术家)
-    id: 8318321951    # 可以填写 音乐ID / 音乐列表ID / 专辑ID / 搜索关键字 需要与上面的type参数的类型相同
-  cache:
+    js: https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js
+    css: https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/github.min.css
+  jsd_localize:
     enable: false
-    name: 'StaticCache'
-  aiSummary:
-    enable: true
-    api: https://ai.yt-blog.top
-    leagth: 200
-    key: #
+    hosts:
+      - cdn.jsdelivr.net
+      - gcore.jsdelivr.net
+      - testingcf.jsdelivr.net
+  sw:
+    enable: false
+    # 订阅新文章通知（浏览器通知，需用户授权）
+    notify:
+      enable: true
+      title: "站点更新"
+      new_post: "发现新文章"
+      updated: "站点内容已更新"
+
 
 color:
-    theme: blue
+  theme: blue
+
+background:
+  enable: false
+  url: ""
+  mask_opacity:
+    light: 0.85
+    dark: 0.75
+  fixed: true
+
+# Video / player
+player:
+  default_aspect: "16/9"
+
+# Asset optimizer (independent hexo script plugin)
+optimizer:
+  enable: false
+  minify_html: true
+  minify_css: true
+  minify_js: false
+  bundle_js: false         # 合并页面本地 JS（会改变加载方式，按需开启）
+  prune_css: false
+  merge_css_props: false
+  css_chunk_kb: 20
+  max_external_js: 10
+  remove_original_assets: false # true: 删除已被优化/合并替换的原始 CSS/JS 资源
+  emit_manifest: true
+

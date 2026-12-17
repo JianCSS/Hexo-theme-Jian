@@ -1,0 +1,51 @@
+/* 警告框组件 */
+.alert {
+    padding: 1rem;
+    border-radius: 5px;
+    margin: .5rem 0;
+    border-left: 4px solid;
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.alert .close.btn {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: .8rem;
+}
+
+.alert-success {
+    background: #f0f9ff;
+    border-color: var(--green);
+    color: #065f46;
+}
+
+.dark .alert-success {
+    background: #064e3b;
+    color: #a7f3d0;
+}
+
+.alert-warning {
+    background: #fffbeb;
+    border-color: var(--yellow);
+    color: #92400e;
+}
+
+.dark .alert-warning {
+    background: #78350f;
+    color: #fcd34d;
+}
+
+.alert-error {
+    background: #fef2f2;
+    border-color: var(--red);
+    color: #991b1b;
+}
+
+.dark .alert-error {
+    background: #7f1d1d;
+    color: #fca5a5;
+}

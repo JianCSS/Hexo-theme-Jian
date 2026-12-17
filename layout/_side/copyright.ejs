@@ -1,0 +1,6 @@
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div style="color:var(--gray);font-size:0.9rem;line-height:1.75;">
+      <%= side.text || ('本文内容采用 ' + ((theme.copyright && theme.copyright.license) || 'CC BY-NC-SA 4.0') + ' 许可协议。') %>
+    </div>
+</section>

@@ -1,0 +1,194 @@
+/* 24格比例栅格系统 - 基于24分，简化命名 */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+
+.col1 {
+    flex: 0 0 4.1666666667%;
+    max-width: calc(4.1666666667% - var(--gap));
+}
+
+.col2 {
+    flex: 0 0 8.3333333333%;
+    max-width: calc(8.3333333333% - var(--gap));
+}
+
+.col3 {
+    flex: 0 0 12.5%;
+    max-width: calc(12.5% - var(--gap));
+}
+
+.col4 {
+    flex: 0 0 16.6666666667%;
+    max-width: calc(16.6666666667% - var(--gap));
+}
+
+.col5 {
+    flex: 0 0 20.8333333333%;
+    max-width: calc(20.8333333333% - var(--gap));
+}
+
+.col6 {
+    flex: 0 0 25%;
+    max-width: calc(25% - var(--gap));
+}
+
+.col7 {
+    flex: 0 0 29.1666666667%;
+    max-width: calc(29.1666666667% - var(--gap));
+}
+
+.col8 {
+    flex: 0 0 33.3333333333%;
+    max-width: calc(33.3333333333% - var(--gap));
+}
+
+.col9 {
+    flex: 0 0 37.5%;
+    max-width: calc(37.5% - var(--gap));
+}
+
+.col10 {
+    flex: 0 0 41.6666666667%;
+    max-width: calc(41.6666666667% - var(--gap));
+}
+
+.col11 {
+    flex: 0 0 45.8333333333%;
+    max-width: calc(45.8333333333% - var(--gap));
+}
+
+.col12 {
+    flex: 0 0 50%;
+    max-width: calc(50% - var(--gap));
+}
+
+.col13 {
+    flex: 0 0 54.1666666667%;
+    max-width: calc(54.1666666667% - var(--gap));
+}
+
+.col14 {
+    flex: 0 0 58.3333333333%;
+    max-width: calc(58.3333333333% - var(--gap));
+}
+
+.col15 {
+    flex: 0 0 62.5%;
+    max-width: calc(62.5% - var(--gap));
+}
+
+.col16 {
+    flex: 0 0 66.6666666667%;
+    max-width: calc(66.6666666667% - var(--gap));
+}
+
+.col17 {
+    flex: 0 0 70.8333333333%;
+    max-width: calc(70.8333333333% - var(--gap));
+}
+
+.col18 {
+    flex: 0 0 75%;
+    max-width: calc(75% - var(--gap));
+}
+
+.col19 {
+    flex: 0 0 79.1666666667%;
+    max-width: calc(79.1666666667% - var(--gap));
+}
+
+.col20 {
+    flex: 0 0 83.3333333333%;
+    max-width: calc(83.3333333333% - var(--gap));
+}
+
+.col21 {
+    flex: 0 0 87.5%;
+    max-width: calc(87.5% - var(--gap));
+}
+
+.col22 {
+    flex: 0 0 91.6666666667%;
+    max-width: calc(91.6666666667% - var(--gap));
+}
+
+.col23 {
+    flex: 0 0 95.8333333333%;
+    max-width: calc(95.8333333333% - var(--gap));
+}
+
+.col24 {
+    flex: 0 0 100%;
+    max-width: calc(100% - var(--gap));
+}
+
+/* Flex间隙系统 */
+.gap0 {
+    --gap: 0
+}
+
+.gap2 {
+    --gap: 2px;
+}
+
+.gap4 {
+    --gap: 4px;
+}
+
+.gap8 {
+    --gap: 8px;
+}
+
+.gap16 {
+    --gap: 16px;
+}
+
+.gap32 {
+    --gap: 32px
+}
+
+.gap40 {
+    --gap: 40px
+}
+
+.gap48 {
+    --gap: 48px
+}
+
+.gap56 {
+    --gap: 56px
+}
+
+.gap64 {
+    --gap: 64px
+}
+
+.gap128 {
+    --gap: 128px
+}
+
+[class*="gap"] {
+    margin: calc(-1 * var(--gap) / 2);
+}
+
+[class*="gap"]>* {
+    margin: calc(var(--gap) / 2) !important;
+}
+
+/* 小屏堆叠 */
+@media (max-width: 900px) {
+  .row > [class*="col"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+/* 行内卡片等高 */
+.row > [class*="col"] { display: flex; flex-direction: column; min-width: 0; }
+.row > [class*="col"] > .card:only-child { flex: 1; }
+.row > [class*="col"] > .card:last-child { margin-bottom: 0; }

@@ -1,0 +1,10 @@
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div class="flex flex-wrap" style="gap:8px;">
+      <% (side.items || (theme.about && theme.about.contacts) || []).forEach(function(c){ %>
+        <a class="btn btn-sm" href="<%= c.url || c.link || '#' %>" target="_blank" rel="noopener" style="text-decoration:none;">
+          <% if (c.icon) { %><i class="<%= c.icon %>" style="margin-right:6px;"></i><% } %><%= c.name || c.title %>
+        </a>
+      <% }) %>
+    </div>
+</section>

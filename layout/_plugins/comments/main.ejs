@@ -1,1 +1,24 @@
-<%- partial('_plugins/comments/waline') %>
+<%
+  var c = theme.comments || {};
+  var pageComments = (typeof page !== 'undefined' && page.comments !== undefined) ? page.comments : true;
+  var enabled = (c.enable === true) && (theme.post ? theme.post.comments !== false : true) && pageComments;
+  var provider = c.provider || (c.use && c.use[0]) || 'waline';
+%>
+<% if (enabled) { %>
+  <section class="comments">
+    <h3 style="margin:0 0 16px;font-size:1.1rem;">评论</h3>
+    <% if (provider === 'waline') { %>
+      <%- partial('_plugins/comments/waline') %>
+    <% } else if (provider === 'twikoo') { %>
+      <%- partial('_plugins/comments/twikoo') %>
+    <% } else if (provider === 'giscus') { %>
+      <%- partial('_plugins/comments/giscus') %>
+    <% } else if (provider === 'artalk') { %>
+      <%- partial('_plugins/comments/artalk') %>
+    <% } else if (provider === 'disqus') { %>
+      <%- partial('_plugins/comments/disqus') %>
+    <% } else { %>
+      <div style="color:var(--gray);">未配置评论系统。</div>
+    <% } %>
+  </section>
+<% } %>

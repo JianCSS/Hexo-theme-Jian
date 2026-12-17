@@ -1,0 +1,10 @@
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div class="flex flex-col">
+      <% site.categories.sort('name').limit(side.limit || 20).each(function(cat){ %>
+        <a href="<%- url_for(cat.path) %>" style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:var(--border);text-decoration:none;color:var(--text);">
+          <span><%= cat.name %></span><span class="badge bg-theme"><%= cat.length %></span>
+        </a>
+      <% }) %>
+    </div>
+</section>

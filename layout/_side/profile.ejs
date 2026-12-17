@@ -1,0 +1,11 @@
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div class="flex items-center" style="gap:12px;">
+      <% var avatar = (theme.avatar || (config.author && config.author_avatar) || ''); %>
+      <% if (avatar) { %><img class="avatar" src="<%= avatar %>" alt="<%= config.author || config.title %>" style="margin:0;width:56px;height:56px;"><% } %>
+      <div style="min-width:0;">
+        <div style="font-weight:700;"><%= config.author || config.title %></div>
+        <% if (config.description) { %><div style="color:var(--gray);font-size:0.85rem;margin-top:4px;line-height:1.6;"><%= config.description %></div><% } %>
+      </div>
+    </div>
+</section>

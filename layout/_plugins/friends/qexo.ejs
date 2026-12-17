@@ -38,7 +38,7 @@
                         Jian.msg({
                             title: '<%= __("plugins.Qexo.friends.msg_title") %>',
                             text: '<%= __("plugins.Qexo.friends.error.load_error") %>',
-                            icon: 'fa-solid fa-triangle-exclamation',
+                            icon: 'bi bi-exclamation-triangle',
                             color: 'red'
                         });
                     }
@@ -48,14 +48,14 @@
                 Jian.msg({
                     title: '<%= __("plugins.Qexo.friends.msg_title") %>',
                     text: '<%= __("plugins.Qexo.friends.error.get_error") %>',
-                    icon: 'fa-solid fa-triangle-exclamation',
+                    icon: 'bi bi-exclamation-triangle',
                     color: 'red'
                 });
             }
         })
     }
 
-    qexo_url = "https://admin.yt-blog.top"
+    qexo_url = "<%= (theme.friends && theme.friends.qexo && theme.friends.qexo.api) || (theme.friends && theme.friends.api) || (theme.qexo && theme.qexo.url) || '' %>"
     Qexo_reCaptcha_Key=''
 
     function friend_api() {
@@ -69,7 +69,7 @@
                 Jian.msg({
                     title: '<%= __("plugins.Qexo.friends.msg_title") %>',
                     color: 'red',
-                    icon: 'fa-solid fa-triangle-exclamation',
+                    icon: 'bi bi-exclamation-triangle',
                     msg: '<%= __("plugins.Qexo.friends.error.unfull_error") %>'
                 });
                 return 0;
@@ -78,7 +78,7 @@
                 Jian.msg({
                     title: '<%= __("plugins.Qexo.friends.msg_title") %>',
                     color: 'red',
-                    icon: 'fa-solid fa-triangle-exclamation',
+                    icon: 'bi bi-exclamation-triangle',
                     msg: '<%= __("plugins.Qexo.friends.error.url_error") %>'
                 });
                 return 0;
@@ -105,14 +105,14 @@
                             Jian.msg({
                                 title: '<%= __("plugins.Qexo.friends.msg_title") %>',
                                 color: 'green',
-                                icon: 'fa-solid fa-check',
+                                icon: 'bi bi-check-lg',
                                 msg: '<%= __("plugins.Qexo.friends.success.apply") %>'
                             });
                         } else {
                             Jian.msg({
                                 title: '<%= __("plugins.Qexo.friends.msg_title") %>',
                                 color: 'red',
-                                icon: 'fa-solid fa-triangle-exclamation',
+                                icon: 'bi bi-exclamation-triangle',
                                 msg: '<%= __("plugins.Qexo.friends.error.unknown_error") %>' + res["msg"]
                             });
                         }
@@ -121,7 +121,7 @@
                     Jian.msg({
                                 title: '<%= __("plugins.Qexo.friends.msg_title") %>',
                                 color: 'red',
-                                icon: 'fa-solid fa-triangle-exclamation',
+                                icon: 'bi bi-exclamation-triangle',
                                 msg: '<%= __("plugins.Qexo.friends.error.network_error") %>'
                             });
                 }
@@ -137,5 +137,5 @@
             ask()
         }
     }
-    friends("https://admin.yt-blog.top")
+    friends(qexo_url)
 </script>

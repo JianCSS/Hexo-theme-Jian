@@ -1,26 +1,17 @@
 <%
 function getList() {
-    let content = '';
-    site.posts.filter(p => {
-        return p.title && p.title.length > 0;
-    }).sort("updated", -1).limit(5).each(item => {
-        content += `<li><a class="widget-last" href="${url_for(item.link || item.path)}">`;
-        content += '<div class="item">';
-        content += `<time>${date(item.updated, config.date_format)}</time>`;
-        item.categories.limit(1).forEach((cat, i) => {
-            content += `<span>${cat.name}</span>`;
-        });
-        content += '</div>';
-        content += `<span>${item.title}</span>`;
-        content += '</a></li>';
-        content += '';
-    })
-    return `<ul class="list entry navigation">${content}</ul>`;
+  var content = '';
+  site.posts.filter(function(p){ return p.title && p.title.length > 0; })
+    .sort('updated', -1).limit((side && side.limit) || 5).each(function(item){
+      content += '<a href="' + url_for(item.link || item.path) + '" style="display:block;padding:10px 0;border-bottom:var(--border);text-decoration:none;color:var(--text);">';
+      content += '<div style="line-height:1.5;">' + item.title + '</div>';
+      content += '<div style="color:var(--gray);font-size:12px;margin-top:4px;">' + date(item.updated, config.date_format || 'YYYY-MM-DD') + '</div>';
+      content += '</a>';
+    });
+  return content;
 }
 %>
-<div class="card">
-    <%- partial('_header',side) %>
-    <div class="body type-lastup">
-        <%- getList() %>
-    </div>
-</div>
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div><%- getList() %></div>
+</section>

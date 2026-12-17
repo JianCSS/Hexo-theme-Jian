@@ -1,17 +1,56 @@
-// hljs代码高亮
-Jian.load.css('<%= theme.plugins.highlight.css %>');
-Jian.load.js('<%= theme.plugins.highlight.js %>', function(){
-    if (!document.getElementsByTagName('article')[0]){return 0}
-    let dom = document.getElementsByTagName('article')[0].getElementsByTagName('code')
-    for (l in dom) {
-        if (dom[l].classList) {
-            dom[l].classList.forEach(function (value) {
-                if (value=='highlightjs'||value=='hljs'||value=='hl'||value=='highlight'){
-                    return;
-                }
-                dom[l].classList.add('language-' + value);
-            })
-        }
-    }
-    hljs.highlightAll();
-})
+<% var hl = (theme.plugins && theme.plugins.highlight) || {}; %>
+(function(){
+  var HL_JS = '<%= hl.js || "" %>';
+  var HL_CSS = '<%= hl.css || "" %>';
+  var loading = false, loaded = false, cssLoaded = false;
+  function ensureCss(){ if (cssLoaded || !HL_CSS) return; cssLoaded = true; try { Jian.load.css(HL_CSS); } catch(e) { var l=document.createElement('link'); l.rel='stylesheet'; l.href=HL_CSS; document.head.appendChild(l); } }
+  function hasCode(root){ return !!(root || document).querySelector('pre code, figure.highlight'); }
+  function run(root){
+    if (typeof hljs === 'undefined') return;
+    root = root || document;
+    Array.prototype.slice.call(root.querySelectorAll('figure.highlight')).forEach(function(fig){
+      if (fig.dataset.hljsDone === '1') return;
+      var pre = fig.querySelector('td.code pre') || fig.querySelector('pre');
+      if (!pre) return;
+      var rawLines = pre.querySelectorAll('span.line');
+      var raw = rawLines && rawLines.length ? Array.prototype.map.call(rawLines, function(l){ return l.textContent; }).join('\n') : (pre.innerText || pre.textContent || '');
+      var trimmed = (raw || '').trim();
+      if (/^(graph\s|flowchart\s|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie\b|mindmap|timeline|gitGraph|journey|quadrantChart|requirementDiagram|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment)/m.test(trimmed)) return;
+      var lang = '';
+      (fig.className || '').split(/\s+/).forEach(function(c){
+        if (!c || c === 'highlight' || c === 'figure' || c === 'table' || c === 'plain' || c === 'plaintext') return;
+        if (!lang) lang = c;
+      });
+      var code = pre.querySelector('code');
+      if (!code) { code = document.createElement('code'); pre.innerHTML = ''; pre.appendChild(code); }
+      code.textContent = raw;
+      code.className = '';
+      if (lang) code.classList.add('language-' + lang);
+      try { hljs.highlightElement(code); fig.dataset.hljsDone = '1'; } catch(e) {}
+    });
+    Array.prototype.slice.call(root.querySelectorAll('pre code')).forEach(function(code){
+      if (code.closest('figure.highlight')) return;
+      if (code.dataset.hljsDone === '1') return;
+      var cls = code.className || '';
+      cls.split(/\s+/).forEach(function(value){
+        if (!value || value === 'highlightjs' || value === 'hljs' || value === 'hl' || value === 'highlight') return;
+        if (value.indexOf('language-') !== 0) code.classList.add('language-' + value);
+      });
+      try { hljs.highlightElement(code); code.dataset.hljsDone = '1'; } catch(e) {}
+    });
+  }
+  function boot(root){
+    root = root || document;
+    if (!HL_JS || !hasCode(root)) return;
+    ensureCss();
+    if (typeof hljs !== 'undefined') { loaded = true; run(root); return; }
+    if (loading) { var t=setInterval(function(){ if(typeof hljs!=='undefined'){ clearInterval(t); loaded=true; run(root);} },50); setTimeout(function(){clearInterval(t);},5000); return; }
+    loading = true;
+    Jian.load.js(HL_JS, function(){ loaded = true; loading = false; run(root); });
+  }
+  window.__jianHljs = boot;
+  boot(document);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ boot(document); });
+  else setTimeout(function(){ boot(document); }, 0);
+  document.addEventListener('pjax:loaded', function(){ boot(document); });
+})();

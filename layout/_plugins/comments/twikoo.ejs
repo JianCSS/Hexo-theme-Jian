@@ -1,0 +1,23 @@
+<% var t = (theme.comments && theme.comments.twikoo) || {}; var cdn = (theme.cdn && theme.cdn.npm_cdn) || 'https://cdn.jsdelivr.net/npm'; %>
+<div id="twikoo">
+  <div class="comment-skeleton" aria-hidden="true">
+    <div class="sk-line sk-w40"></div><div class="sk-line"></div><div class="sk-line sk-w80"></div>
+  </div>
+</div>
+<script>
+  (function(){
+    var js = '<%= t.js || (cdn + "/twikoo/dist/twikoo.all.min.js") %>';
+    function mount(){
+      var el = document.getElementById('twikoo');
+      if (!el || !window.twikoo) return;
+      el.innerHTML = '';
+      window.twikoo.init({
+        envId: '<%= t.envId || "" %>',
+        el: '#twikoo',
+        region: '<%= t.region || "" %>',
+        path: <%- JSON.stringify(t.path || '') %> || window.location.pathname
+      });
+    }
+    if (window.Jian && Jian.load) Jian.load.js(js, mount); else { var s=document.createElement('script'); s.src=js; s.onload=mount; document.head.appendChild(s); }
+  })();
+</script>

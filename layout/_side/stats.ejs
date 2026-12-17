@@ -1,0 +1,34 @@
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div class="grid" style="--gap:8px;">
+      <div class="col12" style="text-align:center;padding:8px 0;">
+        <div style="font-size:1.25rem;font-weight:700;color:var(--theme-color);"><%= site.posts.length %></div>
+        <div style="color:var(--gray);font-size:12px;margin-top:4px;">文章</div>
+      </div>
+      <div class="col12" style="text-align:center;padding:8px 0;">
+        <div style="font-size:1.25rem;font-weight:700;color:var(--theme-color);"><%= site.categories.length %></div>
+        <div style="color:var(--gray);font-size:12px;margin-top:4px;">分类</div>
+      </div>
+      <div class="col12" style="text-align:center;padding:8px 0;">
+        <div style="font-size:1.25rem;font-weight:700;color:var(--theme-color);"><%= site.tags.length %></div>
+        <div style="color:var(--gray);font-size:12px;margin-top:4px;">标签</div>
+      </div>
+      <div class="col12" style="text-align:center;padding:8px 0;">
+        <div style="font-size:1.25rem;font-weight:700;color:var(--theme-color);"><%= site.pages.length %></div>
+        <div style="color:var(--gray);font-size:12px;margin-top:4px;">页面</div>
+      </div>
+    </div>
+    <% var busuanzi = (theme.analytics && theme.analytics.busuanzi && theme.analytics.busuanzi.enable); %>
+    <% if (busuanzi) { %>
+      <div class="grid" style="--gap:8px;margin-top:10px;padding-top:10px;border-top:var(--border);">
+        <div class="col12" style="text-align:center;padding:6px 0;">
+          <div id="busuanzi_value_site_pv" style="font-size:1rem;font-weight:700;color:var(--text);">--</div>
+          <div style="color:var(--gray);font-size:12px;margin-top:4px;">访问量</div>
+        </div>
+        <div class="col12" style="text-align:center;padding:6px 0;">
+          <div id="busuanzi_value_site_uv" style="font-size:1rem;font-weight:700;color:var(--text);">--</div>
+          <div style="color:var(--gray);font-size:12px;margin-top:4px;">访客数</div>
+        </div>
+      </div>
+    <% } %>
+</section>

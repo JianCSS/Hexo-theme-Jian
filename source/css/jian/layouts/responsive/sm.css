@@ -1,0 +1,196 @@
+/* sm: 640px */
+@media (min-width: 640px) {
+    .sm-flex {
+        display: flex;
+    }
+
+    .sm-block {
+        display: block;
+    }
+
+    .sm-hidden {
+        display: none;
+    }
+
+    .sm-flex-row {
+        flex-direction: row;
+    }
+
+    .sm-flex-col {
+        flex-direction: column;
+    }
+
+    .sm-flex-wrap {
+        flex-wrap: wrap;
+    }
+
+    .sm-flex-nowrap {
+        flex-wrap: nowrap;
+    }
+
+    /* 响应式间距 */
+    .sm-m0 {
+        margin: 0 !important;
+    }
+
+    .sm-m8 {
+        margin: 8px !important;
+    }
+
+    .sm-m16 {
+        margin: 16px !important;
+    }
+
+    .sm-m24 {
+        margin: 24px !important;
+    }
+
+    .sm-m32 {
+        margin: 32px !important;
+    }
+
+    .sm-m-auto {
+        margin: auto !important;
+    }
+
+    .sm-p0 {
+        padding: 0 !important;
+    }
+
+    .sm-p8 {
+        padding: 8px !important;
+    }
+
+    .sm-p16 {
+        padding: 16px !important;
+    }
+
+    .sm-p24 {
+        padding: 24px !important;
+    }
+
+    .sm-p32 {
+        padding: 32px !important;
+    }
+
+    /* 响应式24格比例 */
+    .sm-col1 {
+        flex: 0 0 4.1666666667%;
+        max-width: calc(4.1666666667% - var(--gap));
+    }
+
+    .sm-col2 {
+        flex: 0 0 8.3333333333%;
+        max-width: calc(8.3333333333% - var(--gap));
+    }
+
+    .sm-col3 {
+        flex: 0 0 12.5%;
+        max-width: calc(12.5% - var(--gap));
+    }
+
+    .sm-col4 {
+        flex: 0 0 16.6666666667%;
+        max-width: calc(16.6666666667% - var(--gap));
+    }
+
+    .sm-col5 {
+        flex: 0 0 20.8333333333%;
+        max-width: calc(20.8333333333% - var(--gap));
+    }
+
+    .sm-col6 {
+        flex: 0 0 25%;
+        max-width: calc(25% - var(--gap));
+    }
+
+    .sm-col7 {
+        flex: 0 0 29.1666666667%;
+        max-width: calc(29.1666666667% - var(--gap));
+    }
+
+    .sm-col8 {
+        flex: 0 0 33.3333333333%;
+        max-width: calc(33.3333333333% - var(--gap));
+    }
+
+    .sm-col9 {
+        flex: 0 0 37.5%;
+        max-width: calc(37.5% - var(--gap));
+    }
+
+    .sm-col10 {
+        flex: 0 0 41.6666666667%;
+        max-width: calc(41.6666666667% - var(--gap));
+    }
+
+    .sm-col11 {
+        flex: 0 0 45.8333333333%;
+        max-width: calc(45.8333333333% - var(--gap));
+    }
+
+    .sm-col12 {
+        flex: 0 0 50%;
+        max-width: calc(50% - var(--gap));
+    }
+
+    .sm-col13 {
+        flex: 0 0 54.1666666667%;
+        max-width: calc(54.1666666667% - var(--gap));
+    }
+
+    .sm-col14 {
+        flex: 0 0 58.3333333333%;
+        max-width: calc(58.3333333333% - var(--gap));
+    }
+
+    .sm-col15 {
+        flex: 0 0 62.5%;
+        max-width: calc(62.5% - var(--gap));
+    }
+
+    .sm-col16 {
+        flex: 0 0 66.6666666667%;
+        max-width: calc(66.6666666667% - var(--gap));
+    }
+
+    .sm-col17 {
+        flex: 0 0 70.8333333333%;
+        max-width: calc(70.8333333333% - var(--gap));
+    }
+
+    .sm-col18 {
+        flex: 0 0 75%;
+        max-width: calc(75% - var(--gap));
+    }
+
+    .sm-col19 {
+        flex: 0 0 79.1666666667%;
+        max-width: calc(79.1666666667% - var(--gap));
+    }
+
+    .sm-col20 {
+        flex: 0 0 83.3333333333%;
+        max-width: calc(83.3333333333% - var(--gap));
+    }
+
+    .sm-col21 {
+        flex: 0 0 87.5%;
+        max-width: calc(87.5% - var(--gap));
+    }
+
+    .sm-col22 {
+        flex: 0 0 91.6666666667%;
+        max-width: calc(91.6666666667% - var(--gap));
+    }
+
+    .sm-col23 {
+        flex: 0 0 95.8333333333%;
+        max-width: calc(95.8333333333% - var(--gap));
+    }
+
+    .sm-col24 {
+        flex: 0 0 100%;
+        max-width: calc(100% - var(--gap));
+    }
+}

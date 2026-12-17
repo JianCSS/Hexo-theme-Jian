@@ -1,0 +1,41 @@
+<section class="side-card side-card-notify" id="side-card-notify">
+  <%- partial('_header', {side: side}) %>
+  <div class="sw-notify-card">
+    <p id="sw-notify-desc" style="margin:0 0 12px;color:var(--gray);line-height:1.7;font-size:0.92rem;">
+      <%= (side && (side.description || side.desc)) || '订阅后，站点有新文章时会在浏览器通知你。' %>
+    </p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="btn btn-sm" id="sw-notify-btn" aria-pressed="false">订阅新文章</button>
+      <span id="sw-notify-status" style="color:var(--gray);font-size:0.85rem;"></span>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var btn = document.getElementById('sw-notify-btn');
+    var status = document.getElementById('sw-notify-status');
+    if (!btn || btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    function supported(){ return !!(window.Jian && Jian.swSubscribe) && ('Notification' in window); }
+    function render(){
+      var st = (window.Jian && Jian.swNotifyStatus) ? Jian.swNotifyStatus() : {};
+      var enabled = !!st.enabled;
+      btn.textContent = enabled ? '取消订阅' : '订阅新文章';
+      btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      btn.classList.toggle('bg-theme', !enabled);
+      if (status) status.textContent = !('Notification' in window) ? '浏览器不支持通知' : (enabled ? '已订阅' : '未订阅');
+    }
+    btn.addEventListener('click', async function(){
+      if (!supported()) { if (status) status.textContent = '当前环境不可用'; return; }
+      var st = Jian.swNotifyStatus() || {};
+      if (st.enabled) { Jian.swUnsubscribe(); }
+      else { await Jian.swSubscribe(); }
+      render();
+    });
+    document.addEventListener('sw:notify-changed', render);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
+    // re-render after SW plugin init
+    setTimeout(render, 300);
+    setTimeout(render, 1200);
+  })();
+  </script>
+</section>

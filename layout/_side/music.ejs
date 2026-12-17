@@ -1,42 +1,20 @@
-<script>
-  Jian.load.css('<%= (theme.plugins.music.css)?theme.plugins.music.css:`${theme.cdn.npm_cdn}/aplayer/dist/APlayer.min.css` %>')
-  Jian.load.js('<%= (theme.plugins.music.js)?theme.plugins.music.js.aplayer:`${theme.cdn.npm_cdn}/aplayer/dist/APlayer.min.js` %>', function() {
-      Jian.load.js('<%= (theme.plugins.music.js)?theme.plugins.music.js.meting:`${theme.cdn.npm_cdn}/meting/dist/Meting.min.js` %>')
-  })
-</script>
-<meting-js server="<%= theme.plugins.music.server %>" type="<%= theme.plugins.music.type %>" id="<%= theme.plugins.music.id %>"  class="side_music card"></meting-js>
+<% if (theme.plugins && theme.plugins.music && theme.plugins.music.enable) { %>
+<div class="card widget side-music">
+  <script>
+    (function(){
+      var css = '<%= (theme.plugins.music.css) ? theme.plugins.music.css : ((theme.cdn && theme.cdn.npm_cdn) || "https://cdn.jsdelivr.net/npm") + "/aplayer/dist/APlayer.min.css" %>';
+      var aplayer = '<%= (theme.plugins.music.js && theme.plugins.music.js.aplayer) ? theme.plugins.music.js.aplayer : ((theme.cdn && theme.cdn.npm_cdn) || "https://cdn.jsdelivr.net/npm") + "/aplayer/dist/APlayer.min.js" %>';
+      var meting = '<%= (theme.plugins.music.js && theme.plugins.music.js.meting) ? theme.plugins.music.js.meting : ((theme.cdn && theme.cdn.npm_cdn) || "https://cdn.jsdelivr.net/npm") + "/meting/dist/Meting.min.js" %>';
+      if (window.Jian && Jian.load) {
+        Jian.load.css(css);
+        Jian.load.js(aplayer, function(){ Jian.load.js(meting); });
+      }
+    })();
+  </script>
+  <meting-js server="<%= theme.plugins.music.server %>" type="<%= theme.plugins.music.type %>" id="<%= theme.plugins.music.id %>"></meting-js>
+</div>
 <style>
-	.side_music .aplayer {
-		padding: 0;
-    		border-radius: 0;
-    		margin: 0!important;
-		background: #0000;
-    		box-shadow: none;
-	}
-	
-	.side_music .aplayer .aplayer-pic {
-		height: 50px;
-    		width: 50px;
-    		border-radius: 100%;
-	}
-	
-	.side_music .aplayer .aplayer-info {
-    		margin-left: 50px;
-    		height: 50px;
-    		padding: 3px;
-		border-bottom: 0;
-	}
-	
-	.side_music .aplayer .aplayer-lrc {
-    		display: none;
-	}
-	
-	.side_music .aplayer .aplayer-list {
-    		display: none;
-	}
-	
-	.side_music {
-    		display: block;
-		height: 50px;
-	}
+  .side-music { padding: 8px; }
+  .side-music .aplayer { margin: 0 !important; box-shadow: none; background: transparent; }
 </style>
+<% } %>

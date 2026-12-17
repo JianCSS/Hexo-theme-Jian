@@ -1,0 +1,83 @@
+<section>
+  <div class="mb32">
+    <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= __('archive') %></h1>
+    <p style="margin:10px 0 0;color:var(--gray);">共 <%= site.posts.length %> 篇文章</p>
+  </div>
+
+  <%
+    var groups = {};
+    page.posts.each(function(post){
+      var y = date(post.date, 'YYYY');
+      if (!groups[y]) groups[y] = [];
+      groups[y].push(post);
+    });
+    var years = Object.keys(groups).sort(function(a,b){ return b - a; });
+  %>
+
+  <div id="archive-list" class="flex flex-col" style="gap:28px;" data-page-current="<%= page.current || 1 %>" data-page-total="<%= page.total || 1 %>" data-page-next="<%= page.next_link ? url_for(page.next_link) : '' %>">
+    <% years.forEach(function(year){ %>
+      <section data-year="<%= year %>">
+        <div class="flex items-center" style="gap:12px;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:1.3rem;"><%= year %></h2>
+          <span class="badge bg-theme" data-year-count="<%= year %>"><%= groups[year].length %></span>
+        </div>
+        <div class="flex flex-col" data-year-items="<%= year %>">
+          <% groups[year].forEach(function(post){ %>
+            <a href="<%- url_for(post.path) %>" class="post-list-item" style="display:flex;gap:16px;align-items:baseline;padding:10px 0;text-decoration:none;color:var(--text);border-bottom:var(--border);">
+              <time style="color:var(--gray);font-size:0.875rem;white-space:nowrap;"><%- date(post.date, 'MM-DD') %></time>
+              <span style="line-height:1.6;"><%= post.title || '(无标题)' %></span>
+            </a>
+          <% }) %>
+        </div>
+      </section>
+    <% }) %>
+  </div>
+
+  <% if (page.total > 1){ %>
+    <nav class="pagination" id="pagination" style="margin-top:24px;"><%- paginator({ prev_text: '‹', next_text: '›', mid_size: 1 }) %></nav>
+    <div id="infinite-status" style="margin-top:12px;color:var(--gray);font-size:0.875rem;display:none;"></div>
+  <% } %>
+</section>
+
+<script>
+(function(){
+  function initInf(){
+    var list=document.getElementById('archive-list'); if(!list || list.dataset.infBound==='1') return; list.dataset.infBound='1';
+    var pagination=document.getElementById('pagination'); var status=document.getElementById('infinite-status');
+    var enabled=<%= !(theme.index && theme.index.infinite_scroll === false) ? 'true' : 'false' %>;
+    if(!enabled) return;
+    if(pagination) pagination.style.display='none'; if(status) status.style.display='block';
+    var loading=false;
+    async function loadNext(){
+      var next=list.getAttribute('data-page-next'); var cur=parseInt(list.getAttribute('data-page-current')||'1',10); var total=parseInt(list.getAttribute('data-page-total')||'1',10);
+      if(!next||loading||cur>=total) return; loading=true; if(status) status.textContent='加载中...';
+      try{
+        var res=await fetch(next); var html=await res.text(); var doc=new DOMParser().parseFromString(html,'text/html');
+        var newList=doc.getElementById('archive-list');
+        if(newList){
+          Array.prototype.slice.call(newList.querySelectorAll('section[data-year]')).forEach(function(sec){
+            var year=sec.getAttribute('data-year');
+            var existing=list.querySelector('section[data-year="'+year+'"] [data-year-items="'+year+'"]');
+            if(existing){
+              Array.prototype.slice.call(sec.querySelectorAll('[data-year-items="'+year+'"] .post-list-item')).forEach(function(it){ existing.appendChild(document.importNode(it,true)); });
+              var badge=list.querySelector('[data-year-count="'+year+'"]'); if(badge) badge.textContent = String(existing.querySelectorAll('.post-list-item').length);
+            } else {
+              list.appendChild(document.importNode(sec,true));
+            }
+          });
+        }
+        list.setAttribute('data-page-current',String(cur+1)); list.setAttribute('data-page-next',(newList&&newList.getAttribute('data-page-next'))||'');
+        if(window.__enhanceContent) window.__enhanceContent(list);
+        if(status) status.textContent = list.getAttribute('data-page-next') ? '' : '没有更多了';
+        if(!list.getAttribute('data-page-next') && pagination) pagination.style.display='none';
+      }catch(e){ if(status) status.textContent='加载失败'; }
+      loading=false;
+    }
+    function onScroll(){ if(loading) return; var next=list.getAttribute('data-page-next'); if(!next) return; var rect=list.getBoundingClientRect(); if(rect.bottom < window.innerHeight + 400) loadNext(); }
+    if(window.__jianInfScroll) window.removeEventListener('scroll', window.__jianInfScroll);
+    window.__jianInfScroll = onScroll; window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initInf); else initInf();
+  document.addEventListener('pjax:loaded', initInf);
+})();
+</script>

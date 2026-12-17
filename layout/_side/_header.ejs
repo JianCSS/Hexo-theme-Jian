@@ -1,6 +1,4 @@
-<div class="header">
-    <a href="<%= side.url||'#' %>">
-        <i class="<%= side.icon %>"> <%= side.title %>
-        </i>
-    </a>
+<div style="font-weight:700;font-size:0.95rem;margin-bottom:12px;padding-bottom:10px;border-bottom:var(--border);color:var(--text);display:flex;align-items:center;gap:8px;">
+  <% if (side.icon) { %><i class="<%= side.icon %>" style="color:var(--theme-color);"></i><% } %>
+  <span><%= side.title %></span>
 </div>

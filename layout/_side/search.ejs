@@ -1,0 +1,10 @@
+<section>
+  <%- partial('_header', {side: side}) %>
+  <% var s = theme.search || {}; var provider = s.provider || 'local'; %>
+  <form class="jian-search-form" action="<%= side.action || url_for(s.path || '/search/') %>" method="get" data-provider="<%= provider %>">
+    <input class="input" name="<%= side.param || 'q' %>" placeholder="<%= side.placeholder || s.placeholder || '搜索文章...' %>" style="width:100%;box-sizing:border-box;margin:0;">
+  </form>
+  <% if (provider !== 'local') { %>
+    <div style="margin-top:8px;color:var(--gray);font-size:12px;">搜索将跳转到 <%= provider %></div>
+  <% } %>
+</section>

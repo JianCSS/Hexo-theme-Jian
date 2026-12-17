@@ -1,0 +1,36 @@
+/* 进度条组件 */
+.progress {
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  height: 10px;
+  margin: .5rem 0;
+  overflow: hidden;
+  width: 100%;
+  border: var(--border);
+  box-shadow: var(--box-shadow);
+  box-sizing: border-box;
+}
+
+.progress-bar {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 10px;
+  transition: width 0.3s;
+}
+
+/* 表格内联进度条 */
+.progress-inline {
+  width: 80px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0;
+  box-sizing: border-box;
+}
+.progress-inline .progress-bar {
+  display: block;
+  height: 100%;
+  align-self: center;
+}
+

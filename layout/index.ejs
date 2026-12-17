@@ -1,78 +1,192 @@
-<div class="index-background">
-        <h2><%= config.title %></h2>
-</div>
-<div class="posts-ls cm9 c9 p9 m12">
+<section>
+  <% var heroOn = !(theme.hero === false || (theme.hero && theme.hero.enable === false)); %>
+  <% if (heroOn) { %>
+    <div class="mb32">
+      <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= (theme.hero && theme.hero.title) || theme.friendname || config.title %></h1>
+      <% var heroDesc = (theme.hero && (theme.hero.description || theme.hero.desc)) || theme.say || config.description; %>
+      <% if (heroDesc) { %><p style="margin:10px 0 0;color:var(--gray);"><%- heroDesc %></p><% } %>
+    </div>
+  <% } %>
+
+  <div class="flex justify-between items-center flex-wrap" style="gap:12px;margin-bottom:18px;">
+    <div id="post-list-count" style="color:var(--gray);font-size:0.9rem;min-width:0;" data-total="<%= site.posts.length %>">共 <%= site.posts.length %> 篇文章 · 当前页 <%= page.posts.length %> 篇</div>
+    <div class="segmented segmented-sm" role="radiogroup" aria-label="视图切换">
+      <button type="button" class="segmented-item" data-view-mode="list" aria-pressed="false">列表</button>
+      <button type="button" class="segmented-item" data-view-mode="cards" aria-pressed="false">卡片</button>
+    </div>
+  </div>
+
+  <div id="post-list" class="post-list is-list" data-page-current="<%= page.current || 1 %>" data-page-total="<%= page.total || 1 %>" data-page-next="<%= page.next_link ? url_for(page.next_link) : '' %>">
     <% page.posts.each(function (post) { %>
-        <% if (post.pin) { %>
-            <li class="card">
-                <% if (post.headimg){ %>
-                    <img class="headimg" src="<%= post.headimg || '' %>">
-                <% } %>
-                <div class="post">
-                    <h1 class="post-title">
-                        <a class="post-title-link" href="<%- url_for(post.path) %>"><%= post.title %></a>
-                        <svg class="top-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
-                             viewBox="0 0 1024 1024">
-                            <path d="M896 96H128c-17.066667 0-32 14.933333-32 32S110.933333 160 128 160h768c17.066667 0 32-14.933333 32-32s-14.933333-32-32-32zM535.466667 296.533333c-12.8-12.8-32-12.8-44.8 0l-213.333334 213.333334c-12.8 12.8-12.8 32 0 44.8s32 12.8 44.8 0l157.866667-157.866667V853.333333c0 17.066667 14.933333 32 32 32s32-14.933333 32-32V396.8l157.866667 157.866667c6.4 6.4 14.933333 8.533333 23.466666 8.533333s17.066667-2.133333 23.466667-8.533333c12.8-12.8 12.8-32 0-44.8l-213.333333-213.333334z"></path>
-                        </svg>
-                    </h1>
-                    <div class="post-content" style="font-size: 15px;line-height: 1.6;">
-                        <%- post.excerpt || post.description || truncate(strip_html(post.content), {length: 150}) || post.content || '' %>
-                    </div>
-                    <div class="post-meta">
-                        <span class="post-tim e"><%- date(post.date, "YYYY-MM-DD") %></span>
-                        <% if (post.categories && post.categories.length > 0) { %>
-                            <span class="dot"> · </span>
-                            <% for(cat of post.categories.toArray()){ %>
-                                <span>
-                            <a href="<%- url_for(cat.path) %>" itemprop="url"><span
-                                        itemprop="name"><%- cat.name %></span></a>
-                        </span>
-                            <% } %>
-                        <% } %>
-                    </div>
-                </div>
-            </li>
+      <article class="post-list-item">
+        <% if (post.headimg) { %>
+          <a href="<%- url_for(post.path) %>" class="post-thumb"><img src="<%= post.headimg %>" alt="<%= post.title %>" loading="lazy"></a>
         <% } %>
-    <% }) %>
-    <% page.posts.each(function (post) { %>
-        <% if (!post.pin) { %>
-            <li class="card">
-                <% if (post.headimg){ %>
-                    <img class="headimg" src="<%= post.headimg || '' %>">
-                <% } %>
-                <div class="post">
-                    <h1 class="post-title">
-                        <a class="post-title-link" href="<%- url_for(post.path) %>"><%= post.title %></a>
-                    </h1>
-                    <div class="post-content" style="font-size: 15px;line-height: 1.6;">
-                        <%- post.excerpt || post.description || truncate(strip_html(post.content), {length: 200}) || post.content || '' %>
-                    </div>
-                    <div class="post-meta">
-                        <span class="post-time"><%- date(post.date, "YYYY-MM-DD") %></span>
-                        <% if (post.categories && post.categories.length > 0) { %>
-                            <span class="dot"> · </span>
-                            <% for(cat of post.categories.toArray()){ %>
-                                <span>
-                            <a href="<%- url_for(cat.path) %>" itemprop="url"><span
-                                        itemprop="name"><%- cat.name %></span></a>
-                        </span>
-                            <% } %>
-                        <% } %>
-                    </div>
-                </div>
-            </li>
-        <% } %>
-    <% }) %>
-    <% if (page.total > 0) { %>
-        <div class="btns" style="margin: auto;width: min-content;">
-            <% if (page.prev > 0) { %>
-                <a class="btn" href="/<%= page.prev_link %>"> <i class="fa-solid fa-angle-left"></i> </a>
+        <div class="post-body">
+          <h2 class="post-title">
+            <a href="<%- url_for(post.path) %>"><%= post.title %></a>
+            <% if (post.top || post.sticky) { %><span class="badge bg-orange" style="margin-left:8px;">置顶</span><% } %>
+          </h2>
+          <% if (post.excerpt) { %><div class="post-excerpt"><%- post.excerpt %></div><% } %>
+          <div class="post-meta flex flex-wrap">
+            <span><i class="bi bi-calendar3"></i> <%- date(post.date, "YYYY-MM-DD") %></span>
+            <% if (post.categories && post.categories.length){ %>
+              <span><i class="bi bi-folder2"></i> <%- list_categories(post.categories, { show_count: false, style: 'none', separator: ', ' }) %></span>
             <% } %>
-            <div class="btn"> <%= page.current %> </div>
-            <% if (page.next > 0) { %>
-                <a class="btn" href="/<%= page.next_link %>"> <i class="fa-solid fa-angle-right"></i> </a>
+            <% if (post.tags && post.tags.length){ %>
+              <span><i class="bi bi-tags"></i> <%- list_tags(post.tags, { show_count: false, style: 'none', separator: ', ' }) %></span>
             <% } %>
+          </div>
         </div>
-    <% } %>
-</div>
+      </article>
+    <% }) %>
+  </div>
+
+  <% if (page.total > 1){ %>
+    <nav class="pagination" id="pagination" style="margin-top:24px;">
+      <%- paginator({ prev_text: '‹', next_text: '›', mid_size: 1 }) %>
+    </nav>
+    <div id="infinite-status" style="margin-top:12px;color:var(--gray);font-size:0.875rem;display:none;"></div>
+  <% } %>
+</section>
+
+<script>
+(function(){
+  function initListView(){
+    var list = document.getElementById('post-list');
+    if (!list || list.dataset.bound === '1') return;
+    list.dataset.bound = '1';
+    var btns = Array.prototype.slice.call(document.querySelectorAll('[data-view-mode]'));
+    var pagination = document.getElementById('pagination');
+    var status = document.getElementById('infinite-status');
+    var defaultView = '<%= (theme.index && theme.index.view_default) || "list" %>';
+    var infiniteEnabled = <%= !(theme.index && theme.index.infinite_scroll === false) ? 'true' : 'false' %>;
+
+    function getCols(){
+      var w = list.clientWidth || window.innerWidth;
+      if (w < 680) return 1;
+      if (w < 1100) return 2;
+      return 2;
+    }
+
+    function clearMasonry(){
+      list.classList.remove('masonry-ready');
+      list.style.height = '';
+      list.style.position = '';
+      Array.prototype.slice.call(list.querySelectorAll('.post-list-item')).forEach(function(it){
+        it.style.position = '';
+        it.style.left = '';
+        it.style.top = '';
+        it.style.width = '';
+      });
+    }
+
+    function applyMasonry(){
+      if (!list.classList.contains('is-cards')) { clearMasonry(); return; }
+      var items = Array.prototype.slice.call(list.querySelectorAll('.post-list-item'));
+      if (!items.length) return;
+      var cols = getCols();
+      if (cols <= 1) { clearMasonry(); return; }
+      var gap = 16;
+      var totalW = list.clientWidth;
+      var colW = Math.floor((totalW - gap * (cols - 1)) / cols);
+      var heights = [];
+      for (var i=0;i<cols;i++) heights[i] = 0;
+      list.style.position = 'relative';
+      list.classList.add('masonry-ready');
+      items.forEach(function(it){
+        it.style.position = 'absolute';
+        it.style.width = colW + 'px';
+        var min = 0;
+        for (var c=1;c<cols;c++) if (heights[c] < heights[min]) min = c;
+        var left = min * (colW + gap);
+        var top = heights[min];
+        it.style.left = left + 'px';
+        it.style.top = top + 'px';
+        heights[min] += it.offsetHeight + gap;
+      });
+      list.style.height = Math.max.apply(null, heights) + 'px';
+    }
+
+    var raf = null;
+    function scheduleMasonry(){
+      if (!list.classList.contains('is-cards')) return;
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function(){ raf = null; applyMasonry(); });
+    }
+
+    function applyView(mode){
+      mode = mode === 'cards' ? 'cards' : 'list';
+      list.classList.toggle('is-cards', mode === 'cards');
+      list.classList.toggle('is-list', mode !== 'cards');
+      btns.forEach(function(b){
+        var active = b.getAttribute('data-view-mode') === mode;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      try { localStorage.setItem('jian-list-view', mode); } catch(e) {}
+      if (mode === 'cards') scheduleMasonry(); else clearMasonry();
+    }
+
+    var saved = defaultView;
+    try { saved = localStorage.getItem('jian-list-view') || defaultView; } catch(e) {}
+    applyView(saved);
+    btns.forEach(function(b){ b.addEventListener('click', function(){ applyView(b.getAttribute('data-view-mode')); }); });
+
+    // relayout on resize and image load
+    window.addEventListener('resize', scheduleMasonry);
+    list.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') scheduleMasonry(); }, true);
+    // reflow after fonts/images settle to avoid edge gaps
+    setTimeout(scheduleMasonry, 60);
+    setTimeout(scheduleMasonry, 300);
+    window.addEventListener('load', scheduleMasonry, {once:true});
+
+    var loading = false;
+    async function loadNext(){
+      var next = list.getAttribute('data-page-next');
+      var cur = parseInt(list.getAttribute('data-page-current') || '1', 10);
+      var total = parseInt(list.getAttribute('data-page-total') || '1', 10);
+      if (!next || loading || cur >= total) return;
+      loading = true;
+      if (status) { status.style.display='block'; status.textContent='加载中...'; }
+      try {
+        var res = await fetch(next);
+        var html = await res.text();
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var items = doc.querySelectorAll('#post-list .post-list-item');
+        items.forEach(function(it){ list.appendChild(document.importNode(it, true)); });
+        var newList = doc.getElementById('post-list');
+        list.setAttribute('data-page-current', String(cur + 1));
+        list.setAttribute('data-page-next', (newList && newList.getAttribute('data-page-next')) || '');
+        var countEl = document.getElementById('post-list-count');
+        if (countEl) { var total = countEl.getAttribute('data-total') || ''; var loaded = list.querySelectorAll('.post-list-item').length; countEl.textContent = '共 ' + total + ' 篇文章 · 已加载 ' + loaded + ' 篇'; }
+        if (window.__enhanceContent) window.__enhanceContent(list);
+        scheduleMasonry();
+        if (status) status.textContent = list.getAttribute('data-page-next') ? '' : '没有更多了';
+        if (!list.getAttribute('data-page-next') && pagination) pagination.style.display = 'none';
+      } catch(e) {
+        if (status) status.textContent = '加载失败，请点击分页重试';
+      }
+      loading = false;
+    }
+
+    function onScroll(){
+      if (!infiniteEnabled || loading) return;
+      var next = list.getAttribute('data-page-next');
+      if (!next) return;
+      var rect = list.getBoundingClientRect();
+      if (rect.bottom < window.innerHeight + 400) loadNext();
+    }
+
+    if (infiniteEnabled) {
+      if (pagination) pagination.style.display = 'none';
+      if (status) status.style.display = 'block';
+      if (window.__jianInfScroll) window.removeEventListener('scroll', window.__jianInfScroll);
+      window.__jianInfScroll = onScroll;
+      window.addEventListener('scroll', onScroll, {passive:true});
+      onScroll();
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initListView); else initListView();
+})();
+</script>

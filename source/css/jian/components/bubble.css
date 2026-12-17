@@ -1,0 +1,14 @@
+/* 气泡标签组件 */
+
+.bubbles {
+    margin: 10px
+}
+
+.bubble {
+    display: inline;
+    padding: 3px 5px;
+    font-size: 14px;
+    background-color: var(--blue);
+    color: #fff;
+    border-radius: 30px
+}

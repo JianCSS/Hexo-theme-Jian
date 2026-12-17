@@ -1,16 +1,39 @@
+<% var w = (theme.comments && theme.comments.waline) || {}; var cdn = (theme.cdn && theme.cdn.npm_cdn) || 'https://cdn.jsdelivr.net/npm'; %>
 <div id="waline">
-<div style="
-    display: flex;
-    justify-content: center;
-"><span class="loading_i" style="border-color:#3b82f6;margin:50px 0"></span></div>
+  <div class="comment-skeleton" aria-hidden="true">
+    <div class="sk-line sk-w40"></div>
+    <div class="sk-line"></div>
+    <div class="sk-line sk-w80"></div>
+    <div class="sk-line sk-w60"></div>
+  </div>
 </div>
 <script>
-    Jian.load.css('<%= theme.cdn.npm_cdn %>/@waline/client@2.14.7/dist/waline.css');
-    Jian.load.js('<%= theme.cdn.npm_cdn %>/@waline/client@2.14.7/dist/waline.js', function () {
-        Waline.init({
-            el: '#waline',
-            path: window.location.pathname,
-            serverURL: 'https://waline.yt-blog.top'
-        });
-    });
+  (function(){
+    var css = '<%= w.css || (cdn + "/@waline/client@2/dist/waline.css") %>';
+    var js = '<%= w.js || (cdn + "/@waline/client@2/dist/waline.js") %>';
+    function mount(){
+      var el = document.getElementById('waline');
+      if (!el || !window.Waline) return;
+      try { if (window.__jianWaline && typeof window.__jianWaline.destroy === 'function') window.__jianWaline.destroy(); } catch(e) {}
+      el.innerHTML = '';
+      window.__jianWaline = Waline.init({
+        el: '#waline',
+        serverURL: '<%= w.serverURL || "" %>',
+        path: <%- JSON.stringify(w.path || '') %> || window.location.pathname,
+        lang: '<%= w.lang || config.language || "zh-CN" %>',
+        reaction: <%= (w.reaction === undefined ? true : !!w.reaction) %>,
+        pageview: <%= !!w.pageview %>,
+        comment: <%= (w.comment === undefined ? true : !!w.comment) %>,
+        dark: 'body.dark'
+      });
+    }
+    function boot(){ setTimeout(mount, 0); }
+    if (window.Jian && Jian.load) {
+      Jian.load.css(css);
+      Jian.load.js(js, boot);
+    } else {
+      var l=document.createElement('link'); l.rel='stylesheet'; l.href=css; document.head.appendChild(l);
+      var s=document.createElement('script'); s.src=js; s.onload=boot; document.head.appendChild(s);
+    }
+  })();
 </script>

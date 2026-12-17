@@ -1,0 +1,101 @@
+/* Toast 通知组件 */
+
+.toast-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    border-radius: 8px;
+    background: var(--background);
+    border: var(--border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    min-width: 300px;
+    max-width: 400px;
+    animation: slideIn 0.3s ease;
+    fill: currentColor;
+    border-left: 4px solid;
+}
+
+.toast .message {
+    flex: 1;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.toast .icon {
+    margin-right: 12px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.toast .close {
+    margin-left: 12px;
+    cursor: pointer;
+    color: var(--gray);
+    font-size: 18px;
+}
+
+.toast.success {
+    border-left-color: var(--green);
+}
+
+.toast.success .icon svg {
+    fill: var(--green);
+}
+
+.toast.warning {
+    border-left-color: var(--yellow);
+}
+
+.toast.warning .icon svg {
+    fill: var(--yellow);
+}
+
+.toast.error {
+    border-left-color: var(--red);
+}
+
+.toast.error .icon svg {
+    fill: var(--red);
+}
+
+.toast.info {
+    border-left-color: var(--blue);
+}
+
+.toast.info .icon svg {
+    fill: var(--blue);
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}

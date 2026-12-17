@@ -1,0 +1,488 @@
+/* 颜色工具类 - 从 jian.css 提取的颜色相关工具类样式 */
+
+.bg-card {
+    background-color: var(--background);
+    color: var(--text)
+}
+
+.bg-blue {
+    background-color: var(--blue) !important;
+    color: #fff !important
+}
+
+.bg-blue,
+.border-blue {
+    border: 1px solid var(--blue) !important
+}
+
+.border-blue {
+    color: var(--blue) !important
+}
+
+.bg-black {
+    background-color: var(--black) !important
+}
+
+.bg-black,
+.border-black {
+    color: var(--text) !important;
+    border: 1px solid var(--black) !important
+}
+
+.bg-gray,
+.border-gray {
+    color: var(--gray) !important;
+    border: 1px solid var(--gray) !important
+}
+
+.bg-gray {
+    color: #fff !important;
+    background: var(--gray) !important;
+}
+
+.bg-red {
+    background-color: var(--red) !important;
+    color: #fff !important
+}
+
+.border-red {
+    border: 1px solid var(--red) !important;
+    color: var(--red) !important;
+}
+
+.bg-yellow,
+.border-yellow {
+    color: var(--yellow) !important;
+    border: 1px solid var(--yellow) !important
+}
+
+.bg-yellow {
+    background-color: var(--yellow) !important;
+    color: #fff !important
+}
+
+.bg-green,
+.border-green {
+    color: var(--green) !important;
+    border: 1px solid var(--green) !important
+}
+
+.bg-green {
+    background-color: var(--green) !important;
+    color: #fff !important
+}
+
+.bg-indigo,
+.border-indigo {
+    color: var(--indigo) !important;
+    border: 1px solid var(--indigo) !important
+}
+
+.bg-indigo {
+    background-color: var(--indigo) !important;
+    color: #fff !important
+}
+
+.bg-pink,
+.border-pink {
+    color: var(--pink) !important;
+    border: 1px solid var(--pink) !important
+}
+
+.bg-pink {
+    background-color: var(--pink) !important;
+    color: #fff !important;
+}
+
+.bg-purple,
+.border-purple {
+    color: var(--purple) !important;
+    border: 1px solid var(--purple) !important
+}
+
+.bg-purple {
+    background-color: var(--purple) !important;
+    color: #fff !important
+}
+
+.bg-white,
+.border-white {
+    color: var(--text-black) !important;
+    border: var(--border) !important
+}
+
+.bg-white {
+    background-color: var(--white) !important
+}
+
+.bg-miku,
+.border-miku {
+    color: var(--miku) !important;
+    border: 1px solid var(--miku) !important
+}
+
+.bg-miku {
+    background-color: var(--miku) !important;
+    color: #fff !important
+}
+
+.bg-orange,
+.border-orange {
+    color: var(--orange) !important;
+    border: 1px solid var(--orange) !important
+}
+
+.bg-orange {
+    background-color: var(--orange) !important;
+    color: #fff !important
+}
+
+.bg-cyan,
+.border-cyan {
+    color: var(--cyan) !important;
+    border: 1px solid var(--cyan) !important
+}
+
+.bg-cyan {
+    background-color: var(--cyan) !important
+}
+
+.bg-cyan,
+.btn[disabled],
+.dark .bg-clear,
+.dark .btn-ghost,
+button[disabled] {
+    color: #fff !important
+}
+
+.bg-clear,
+.btn-ghost {
+    background-color: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none
+}
+
+.text-black {
+    color: var(--black) !important
+}
+
+.text-gray {
+    color: var(--gray) !important
+}
+
+.text-blue {
+    color: var(--blue) !important
+}
+
+.text-red {
+    color: var(--red) !important
+}
+
+.text-yellow {
+    color: var(--yellow) !important
+}
+
+.text-green {
+    color: var(--green) !important
+}
+
+.text-indigo {
+    color: var(--indigo) !important
+}
+
+.text-pink {
+    color: var(--pink) !important
+}
+
+.text-purple {
+    color: var(--purple) !important
+}
+
+.text-miku {
+    color: var(--miku) !important
+}
+
+.text-orange {
+    color: var(--orange) !important
+}
+
+.text-cyan {
+    color: var(--cyan) !important
+}
+
+/* Light variants - 浅色背景 */
+.bg-blue-light {
+    background-color: color-mix(in srgb, var(--blue) 15%, white) !important;
+    color: var(--blue) !important
+}
+
+.bg-red-light {
+    background-color: color-mix(in srgb, var(--red) 15%, white) !important;
+    color: var(--red) !important
+}
+
+.bg-green-light {
+    background-color: color-mix(in srgb, var(--green) 15%, white) !important;
+    color: var(--green) !important
+}
+
+.bg-yellow-light {
+    background-color: color-mix(in srgb, var(--yellow) 15%, white) !important;
+    color: var(--yellow) !important
+}
+
+.bg-orange-light {
+    background-color: color-mix(in srgb, var(--orange) 15%, white) !important;
+    color: var(--orange) !important
+}
+
+.bg-purple-light {
+    background-color: color-mix(in srgb, var(--purple) 15%, white) !important;
+    color: var(--purple) !important
+}
+
+.bg-pink-light {
+    background-color: color-mix(in srgb, var(--pink) 15%, white) !important;
+    color: var(--pink) !important
+}
+
+.bg-indigo-light {
+    background-color: color-mix(in srgb, var(--indigo) 15%, white) !important;
+    color: var(--indigo) !important
+}
+
+.bg-cyan-light {
+    background-color: color-mix(in srgb, var(--cyan) 15%, white) !important;
+    color: var(--cyan) !important
+}
+
+.bg-miku-light {
+    background-color: color-mix(in srgb, var(--miku) 15%, white) !important;
+    color: var(--miku) !important
+}
+
+/* Dark variants - 深色背景 */
+.bg-blue-dark {
+    background-color: color-mix(in srgb, var(--blue) 85%, black) !important;
+    color: #fff !important
+}
+
+.bg-red-dark {
+    background-color: color-mix(in srgb, var(--red) 85%, black) !important;
+    color: #fff !important
+}
+
+.bg-green-dark {
+    background-color: color-mix(in srgb, var(--green) 85%, black) !important;
+    color: #fff !important
+}
+
+.bg-yellow-dark {
+    background-color: color-mix(in srgb, var(--yellow) 85%, black) !important;
+    color: #fff !important
+}
+
+.bg-orange-dark {
+    background-color: color-mix(in srgb, var(--orange) 85%, black) !important;
+    color: #fff !important
+}
+
+.bg-purple-dark {
+    background-color: color-mix(in srgb, var(--purple) 85%, black) !important;
+    color: #fff !important
+}
+
+.bg-pink-dark {
+    background-color: color-mix(in srgb, var(--pink) 85%, black) !important;
+    color: #fff !important
+}
+
+.bg-indigo-dark {
+    background-color: color-mix(in srgb, var(--indigo) 85%, black) !important;
+    color: #fff !important
+}
+
+.bg-cyan-dark {
+    background-color: color-mix(in srgb, var(--cyan) 85%, black) !important;
+    color: #fff !important
+}
+
+.bg-miku-dark {
+    background-color: color-mix(in srgb, var(--miku) 85%, black) !important;
+    color: #fff !important
+}
+
+/* Text light variants - 浅色文本 */
+.text-blue-light {
+    color: color-mix(in srgb, var(--blue) 60%, white) !important
+}
+
+.text-red-light {
+    color: color-mix(in srgb, var(--red) 60%, white) !important
+}
+
+.text-green-light {
+    color: color-mix(in srgb, var(--green) 60%, white) !important
+}
+
+.text-yellow-light {
+    color: color-mix(in srgb, var(--yellow) 60%, white) !important
+}
+
+.text-orange-light {
+    color: color-mix(in srgb, var(--orange) 60%, white) !important
+}
+
+.text-purple-light {
+    color: color-mix(in srgb, var(--purple) 60%, white) !important
+}
+
+.text-pink-light {
+    color: color-mix(in srgb, var(--pink) 60%, white) !important
+}
+
+.text-indigo-light {
+    color: color-mix(in srgb, var(--indigo) 60%, white) !important
+}
+
+.text-cyan-light {
+    color: color-mix(in srgb, var(--cyan) 60%, white) !important
+}
+
+.text-miku-light {
+    color: color-mix(in srgb, var(--miku) 60%, white) !important
+}
+
+/* Text dark variants - 深色文本 */
+.text-blue-dark {
+    color: color-mix(in srgb, var(--blue) 70%, black) !important
+}
+
+.text-red-dark {
+    color: color-mix(in srgb, var(--red) 70%, black) !important
+}
+
+.text-green-dark {
+    color: color-mix(in srgb, var(--green) 70%, black) !important
+}
+
+.text-yellow-dark {
+    color: color-mix(in srgb, var(--yellow) 70%, black) !important
+}
+
+.text-orange-dark {
+    color: color-mix(in srgb, var(--orange) 70%, black) !important
+}
+
+.text-purple-dark {
+    color: color-mix(in srgb, var(--purple) 70%, black) !important
+}
+
+.text-pink-dark {
+    color: color-mix(in srgb, var(--pink) 70%, black) !important
+}
+
+.text-indigo-dark {
+    color: color-mix(in srgb, var(--indigo) 70%, black) !important
+}
+
+.text-cyan-dark {
+    color: color-mix(in srgb, var(--cyan) 70%, black) !important
+}
+
+.text-miku-dark {
+    color: color-mix(in srgb, var(--miku) 70%, black) !important
+}
+
+/* Border light variants - 浅色边框 */
+.border-blue-light {
+    border-color: color-mix(in srgb, var(--blue) 40%, white) !important
+}
+
+.border-red-light {
+    border-color: color-mix(in srgb, var(--red) 40%, white) !important
+}
+
+.border-green-light {
+    border-color: color-mix(in srgb, var(--green) 40%, white) !important
+}
+
+.border-yellow-light {
+    border-color: color-mix(in srgb, var(--yellow) 40%, white) !important
+}
+
+.border-orange-light {
+    border-color: color-mix(in srgb, var(--orange) 40%, white) !important
+}
+
+.border-purple-light {
+    border-color: color-mix(in srgb, var(--purple) 40%, white) !important
+}
+
+.border-pink-light {
+    border-color: color-mix(in srgb, var(--pink) 40%, white) !important
+}
+
+.border-indigo-light {
+    border-color: color-mix(in srgb, var(--indigo) 40%, white) !important
+}
+
+.border-cyan-light {
+    border-color: color-mix(in srgb, var(--cyan) 40%, white) !important
+}
+
+.border-miku-light {
+    border-color: color-mix(in srgb, var(--miku) 40%, white) !important
+}
+
+/* Border dark variants - 深色边框 */
+.border-blue-dark {
+    border-color: color-mix(in srgb, var(--blue) 70%, black) !important
+}
+
+.border-red-dark {
+    border-color: color-mix(in srgb, var(--red) 70%, black) !important
+}
+
+.border-green-dark {
+    border-color: color-mix(in srgb, var(--green) 70%, black) !important
+}
+
+.border-yellow-dark {
+    border-color: color-mix(in srgb, var(--yellow) 70%, black) !important
+}
+
+.border-orange-dark {
+    border-color: color-mix(in srgb, var(--orange) 70%, black) !important
+}
+
+.border-purple-dark {
+    border-color: color-mix(in srgb, var(--purple) 70%, black) !important
+}
+
+.border-pink-dark {
+    border-color: color-mix(in srgb, var(--pink) 70%, black) !important
+}
+
+.border-indigo-dark {
+    border-color: color-mix(in srgb, var(--indigo) 70%, black) !important
+}
+
+.border-cyan-dark {
+    border-color: color-mix(in srgb, var(--cyan) 70%, black) !important
+}
+
+.border-miku-dark {
+    border-color: color-mix(in srgb, var(--miku) 70%, black) !important
+}
+/* Light variants - 深色模式适配 */
+.dark .bg-blue-light { background-color: color-mix(in srgb, var(--blue) 18%, transparent) !important; color: var(--blue) !important; }
+.dark .bg-red-light { background-color: color-mix(in srgb, var(--red) 18%, transparent) !important; color: var(--red) !important; }
+.dark .bg-green-light { background-color: color-mix(in srgb, var(--green) 18%, transparent) !important; color: var(--green) !important; }
+.dark .bg-yellow-light { background-color: color-mix(in srgb, var(--yellow) 18%, transparent) !important; color: var(--yellow) !important; }
+.dark .bg-orange-light { background-color: color-mix(in srgb, var(--orange) 18%, transparent) !important; color: var(--orange) !important; }
+.dark .bg-purple-light { background-color: color-mix(in srgb, var(--purple) 18%, transparent) !important; color: var(--purple) !important; }
+.dark .bg-pink-light { background-color: color-mix(in srgb, var(--pink) 18%, transparent) !important; color: var(--pink) !important; }
+.dark .bg-cyan-light { background-color: color-mix(in srgb, var(--cyan) 18%, transparent) !important; color: var(--cyan) !important; }
+.dark .bg-indigo-light { background-color: color-mix(in srgb, var(--indigo) 18%, transparent) !important; color: var(--indigo) !important; }
+.dark .bg-miku-light { background-color: color-mix(in srgb, var(--miku) 18%, transparent) !important; color: var(--miku) !important; }

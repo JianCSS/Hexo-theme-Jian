@@ -1,71 +1,60 @@
-<article class="cm9 c9 p9 m12">
-    <% if ((page.layout === 'tag') || (page.layout === 'tags')) { %>
-        <div class="card main">
-            <h2 class="title"><%- page.title %></h2>
-            <div class="content" id="post">
-                <%- list_tags() %>
-            </div>
-            <style>
-                .card.main > h2.title {
-                    display: flex;
-                    justify-content: center;
-                }
+<section>
+  <div class="mb32">
+    <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= __('tags') %>: <%= page.tag.name %></h1>
+    <p id="post-list-count" style="margin:10px 0 0;color:var(--gray);" data-total="<%= (page.tag && page.tag.length) || 0 %>">共 <%= (page.tag && page.tag.length) || (page.posts && page.posts.length) || 0 %> 篇相关文章</p>
+  </div>
 
-                .tag-list {
-                    display: flex;
-                    flex-wrap: wrap;
-                }
-
-                .tag-list-item {
-                    display: flex;
-                    flex-wrap: wrap;
-                    margin: 3px;
-                }
-
-
-                .tag-list-link {
-                    color: #fff;
-                    background: #3b82f6c7;
-                    border-radius: 3px 0 0 3px;
-                    padding: 1px 5px;
-                }
-
-                .tag-list-count {
-                    padding: 0 4px;
-                    border: 1px solid #3b82f6c7 !important;
-                    border-radius: 0 3px 3px 0;
-                }
-            </style>
+  <div id="post-list" class="flex flex-col post-list is-list" style="gap:24px;" data-page-current="<%= page.current || 1 %>" data-page-total="<%= page.total || 1 %>" data-page-next="<%= page.next_link ? url_for(page.next_link) : '' %>">
+    <% if (page.posts && page.posts.each) { page.posts.each(function (post) { %>
+      <article class="post-list-item">
+        <h2 class="post-title" style="margin:0;font-size:1.3rem;line-height:1.35;">
+          <a href="<%- url_for(post.path) %>" style="text-decoration:none;color:var(--text);"><%= post.title %></a>
+        </h2>
+        <% if (post.excerpt) { %><div class="post-excerpt" style="margin-top:8px;line-height:1.75;color:var(--gray);"><%- post.excerpt %></div><% } %>
+        <div class="post-meta flex flex-wrap" style="gap:12px;margin-top:10px;color:var(--gray);font-size:0.875rem;">
+          <span><i class="bi bi-calendar3"></i> <%- date(post.date, "YYYY-MM-DD") %></span>
         </div>
-    <% } else { %>
-        <div class="posts-ls" style="width: 100%;">
-            <% page.posts.each(function (post) { %>
-                    <li class="card">
-                        <% if (post.headimg){ %>
-                            <img class="headimg" src="<%= post.headimg || '' %>">
-                        <% } %>
-                        <div class="post">
-                            <h1 class="post-title">
-                                <a class="post-title-link" href="<%- url_for(post.path) %>"><%= post.title %></a>
-                            </h1>
-                            <div class="post-content" style="font-size: 15px;line-height: 1.6;">
-                                <%- post.excerpt || post.description || truncate(strip_html(post.content), {length: 200}) || post.content || '' %>
-                            </div>
-                            <div class="post-meta">
-                                <span class="post-time"><%- date(post.date, "YYYY-MM-DD") %></span>
-                                <% if (post.categories && post.categories.length > 0) { %>
-                                    <span class="dot"> · </span>
-                                    <% for(cat of post.categories.toArray()){ %>
-                                        <span>
-                            <a href="<%- url_for(cat.path) %>" itemprop="url"><span
-                                        itemprop="name"><%- cat.name %></span></a>
-                        </span>
-                                    <% } %>
-                                <% } %>
-                            </div>
-                        </div>
-                    </li>
-            <% }) %>
-        </div>
-    <% } %>
-</article>
+      </article>
+    <% }) } %>
+  </div>
+
+  <% if (page.total > 1){ %>
+    <nav class="pagination" id="pagination" style="margin-top:24px;">
+      <%- paginator({ prev_text: '‹', next_text: '›', mid_size: 1 }) %>
+    </nav>
+    <div id="infinite-status" style="margin-top:12px;color:var(--gray);font-size:0.875rem;display:none;"></div>
+  <% } %>
+</section>
+
+<script>
+(function(){
+  function initInf(){
+    var list=document.getElementById('post-list'); if(!list || list.dataset.infBound==='1') return; list.dataset.infBound='1';
+    var pagination=document.getElementById('pagination'); var status=document.getElementById('infinite-status');
+    var enabled=<%= !(theme.index && theme.index.infinite_scroll === false) ? 'true' : 'false' %>;
+    if(!enabled) return;
+    if(pagination) pagination.style.display='none'; if(status) status.style.display='block';
+    var loading=false;
+    async function loadNext(){
+      var next=list.getAttribute('data-page-next'); var cur=parseInt(list.getAttribute('data-page-current')||'1',10); var total=parseInt(list.getAttribute('data-page-total')||'1',10);
+      if(!next||loading||cur>=total) return; loading=true; if(status) status.textContent='加载中...';
+      try{
+        var res=await fetch(next); var html=await res.text(); var doc=new DOMParser().parseFromString(html,'text/html');
+        var items=doc.querySelectorAll('#post-list .post-list-item'); items.forEach(function(it){ list.appendChild(document.importNode(it,true)); });
+        var newList=doc.getElementById('post-list'); list.setAttribute('data-page-current',String(cur+1)); list.setAttribute('data-page-next',(newList&&newList.getAttribute('data-page-next'))||'');
+        var countEl=document.getElementById('post-list-count');
+        if(countEl){ var total=countEl.getAttribute('data-total')||''; var loaded=list.querySelectorAll('.post-list-item').length; countEl.textContent='共 '+total+' 篇相关文章 · 已加载 '+loaded+' 篇'; }
+        if(window.__enhanceContent) window.__enhanceContent(list);
+        if(status) status.textContent = list.getAttribute('data-page-next') ? '' : '没有更多了';
+        if(!list.getAttribute('data-page-next') && pagination) pagination.style.display='none';
+      }catch(e){ if(status) status.textContent='加载失败'; }
+      loading=false;
+    }
+    function onScroll(){ if(loading) return; var next=list.getAttribute('data-page-next'); if(!next) return; var rect=list.getBoundingClientRect(); if(rect.bottom < window.innerHeight + 400) loadNext(); }
+    if(window.__jianInfScroll) window.removeEventListener('scroll', window.__jianInfScroll);
+    window.__jianInfScroll = onScroll; window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initInf); else initInf();
+  document.addEventListener('pjax:loaded', initInf);
+})();
+</script>

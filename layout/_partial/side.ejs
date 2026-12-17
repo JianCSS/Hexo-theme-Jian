@@ -1,14 +1,127 @@
-<% if (!sidels || sidels !== []) { %>
-    <div class="side c3 cm3 p3 m12">
-        <% for (i in sidels) {
-        if (sidels[i] in theme.side.data && theme.side.data[sidels[i]] != undefined) {
-                try { %>
-            <%- partial('../_side/' + theme.side.data[sidels[i]].type, {side: theme.side.data[sidels[i]]}) %>
-        <% }catch (e) {
-            //continue
-            console.log(e)
-        }
-        }
-        } %>
-    </div>
+<%
+  function asArray(v) {
+    if (!v) return [];
+    return Array.isArray(v) ? v : [v];
+  }
+  function langKey() {
+    var l = (config && config.language) || '';
+    if (Array.isArray(l)) l = l[0] || '';
+    return String(l || 'en').toLowerCase();
+  }
+  function l10n(v, fallback) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      var l = langKey();
+      if (v[l] !== undefined) return v[l];
+      var short = l.split('-')[0];
+      if (v[short] !== undefined) return v[short];
+      // common variants
+      if ((l === 'zh-cn' || l === 'zh') && v['zh-CN'] !== undefined) return v['zh-CN'];
+      if ((l === 'zh-cn' || l === 'zh') && v['zh-cn'] !== undefined) return v['zh-cn'];
+      if (v.en !== undefined) return v.en;
+      var keys = Object.keys(v);
+      if (keys.length) return v[keys[0]];
+      return fallback;
+    }
+    return v === undefined ? fallback : v;
+  }
+  function pickContext() {
+    if (typeof is_post === 'function' && is_post()) return 'post';
+    if (typeof is_page === 'function' && is_page()) return 'page';
+    if (typeof is_home === 'function' && is_home()) return 'home';
+    if (typeof is_archive === 'function' && is_archive()) return 'archive';
+    if (typeof is_category === 'function' && is_category()) return 'category';
+    if (typeof is_tag === 'function' && is_tag()) return 'tag';
+    return 'other';
+  }
+
+  var ctx = pickContext();
+  var sideCfg = theme.side || {};
+  var cardsDef = sideCfg.cards || sideCfg.data || {};
+  var pageCards = (typeof page !== 'undefined' && (page.side_cards || page.cards)) ? (page.side_cards || page.cards) : null;
+  var pageSide = (typeof page !== 'undefined' && page.side !== undefined) ? page.side : undefined;
+
+  var explicitPageSide = (pageCards || Array.isArray(pageSide) || pageSide === false);
+  var names = [];
+  if (pageCards) {
+    names = asArray(pageCards);
+  } else if (Array.isArray(pageSide)) {
+    // per-page explicit list
+    names = pageSide;
+  } else if (pageSide === false) {
+    names = [];
+  } else {
+    // context config: post/page/other/home/archive/category/tag
+    var ctxList = sideCfg[ctx];
+    if (ctxList === undefined) ctxList = sideCfg.other;
+    if (ctxList === undefined) ctxList = (ctx === 'post' ? sideCfg.post : sideCfg.page);
+    names = asArray(ctxList);
+  }
+
+  function shouldSuppress(item) {
+    if (!item || explicitPageSide) return false;
+    var layout = item._layout || item.layout || item.type || item.name || '';
+    var ptype = (typeof page !== 'undefined' && page.type) ? String(page.type) : '';
+    // page-type specific suppressions
+    if (ptype === 'about' && (layout === 'profile' || layout === 'user' || layout === 'about')) return true;
+    if ((ptype === 'tags' || ctx === 'tag') && layout === 'tags') return true;
+    if ((ptype === 'categories' || ctx === 'category') && layout === 'categories') return true;
+    if ((ctx === 'archive') && (layout === 'archives' || layout === 'archive')) return true;
+    if ((ptype === 'links' || ptype === 'friends') && (layout === 'links' || layout === 'qfriends' || layout === 'friends')) return true;
+    if ((ptype === 'search') && layout === 'search') return true;
+    // generic: if page.type matches layout name
+    if (ptype && layout === ptype) return true;
+    return false;
+  }
+
+  var known = {user:1,profile:1,info:1,text:1,lastup:1,qfriends:1,music:1,tags:1,categories:1,toc:1,search:1,links:1,stats:1,social:1,archives:1,copyright:1,notify:1,qstatus:1};
+  function resolveItem(entry) {
+    if (!entry) return null;
+    if (typeof entry === 'string') {
+      var def = cardsDef[entry] || {};
+      var item = Object.assign({}, def);
+      item._name = entry;
+      var layout = item.layout || item.type;
+      if (!layout) {
+        // if name itself is a known template, use it; otherwise default text card
+        layout = known[entry] ? entry : 'text';
+      }
+      item._layout = layout;
+      // i18n fields
+      item.title = l10n(item.title, item.title);
+      item.placeholder = l10n(item.placeholder, item.placeholder);
+      item.description = l10n(item.description, item.description);
+      item.content = l10n(item.content, item.content);
+      return item;
+    }
+    if (typeof entry === 'object') {
+      var item2 = Object.assign({}, entry);
+      if (item2.name && cardsDef[item2.name]) {
+        item2 = Object.assign({}, cardsDef[item2.name], item2);
+      }
+      var layout2 = item2.layout || item2.type || (item2.name && known[item2.name] ? item2.name : '');
+      item2._layout = layout2 || 'text';
+      item2.title = l10n(item2.title, item2.title);
+      item2.placeholder = l10n(item2.placeholder, item2.placeholder);
+      item2.description = l10n(item2.description, item2.description);
+      item2.content = l10n(item2.content, item2.content);
+      return item2;
+    }
+    return null;
+  }
+%>
+<%
+  var resolved = [];
+  names.forEach(function(entry){
+    var item = resolveItem(entry);
+    if (!item) return;
+    if (shouldSuppress(item)) return;
+    resolved.push(item);
+  });
+%>
+<% if (resolved && resolved.length) { %>
+<aside class="flex flex-col" style="gap:24px;min-width:0;">
+  <% resolved.forEach(function(item){ var layoutName = item._layout || 'text'; %>
+    <%- partial('../_side/' + layoutName, { item: item, side: item, index: item.sticky, theme: theme, url_for: url_for, __: __, _p: _p, config: config, page: page, site: site }) %>
+  <% }) %>
+</aside>
 <% } %>

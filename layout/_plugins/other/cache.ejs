@@ -1,5 +1,5 @@
 Jian.cache = {
-        name: '<%= theme.plugins.cache.name %>', // 默认的存储名称
+        name: '<%= (theme.plugins && theme.plugins.cache && theme.plugins.cache.name) || "StaticCache" %>', // 默认的存储名称
         dataUrl2Blob:(dataURI)=> {
             var mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0]; // mime类型
             var byteString = atob(dataURI.split(',')[1]); //base64 解码

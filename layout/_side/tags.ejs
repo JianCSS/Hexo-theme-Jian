@@ -1,0 +1,8 @@
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div class="flex flex-wrap" style="gap:8px;">
+      <% site.tags.sort('name').limit(side.limit || 30).each(function(tag){ %>
+        <a class="badge" href="<%- url_for(tag.path) %>" style="text-decoration:none;background:var(--bg-secondary);color:var(--text);border:var(--border);padding:6px 10px;">#<%= tag.name %></a>
+      <% }) %>
+    </div>
+</section>

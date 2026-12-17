@@ -1,22 +1,27 @@
-<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-<meta desc name="description" content="<%= config.description || '' %>">
-<% if (is_post() || is_page()){ %>
-    <meta property="og:description"
-          content="<%= (page.excerpt || page.description || truncate(strip_html(page.content), {length: 200}) || page.content || config.description || '').replace(/\n/g, '') %>">
-    <meta name="description"
-          content="<%= (page.excerpt || page.description || truncate(strip_html(page.content), {length: 200}) || page.content || config.description || '').replace(/\n/g, '') %>">
-    <meta name="keywords" content="
-<%= (function () {
-        if (!page.categories || !page.tags) {
-            return '';
-        }
-        keywordls = page.categories.data
-        keywordls = keywordls.concat(page.tags.data)
-        keywords = ''
-        for (i in keywordls) {
-            keywords += ',' + keywordls[i].name
-        }
-        return keywords.slice(1)
-    })(); %>">
-    <%- open_graph() %>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="description" content="<%= page.description || config.description || '' %>">
+<meta name="author" content="<%= config.author || '' %>">
+<link rel="canonical" href="<%= page.permalink || (config.url + url_for(page.path)) %>">
+<meta property="og:type" content="<%= is_post() ? 'article' : 'website' %>">
+<meta property="og:title" content="<%= page.title || config.title %>">
+<meta property="og:site_name" content="<%= config.title %>">
+<meta property="og:url" content="<%= page.permalink || (config.url + url_for(page.path)) %>">
+<meta property="og:description" content="<%= (page.excerpt || page.description || config.description || '').toString().replace(/<[^>]*>/g,'').replace(/\n/g,' ').slice(0,200) %>">
+<% if (page.headimg || theme.avatar) { %><meta property="og:image" content="<%= page.headimg || theme.avatar %>"><% } %>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= page.title || config.title %>">
+<meta name="twitter:description" content="<%= (page.excerpt || page.description || config.description || '').toString().replace(/<[^>]*>/g,'').replace(/\n/g,' ').slice(0,200) %>">
+<% if (is_post()) { %>
+<script type="application/ld+json">
+<%- JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: page.title || config.title,
+  datePublished: page.date ? page.date.toISOString() : undefined,
+  dateModified: page.updated ? page.updated.toISOString() : undefined,
+  author: { "@type": "Person", name: (page.author || config.author || '') },
+  description: (page.excerpt || page.description || config.description || '').toString().replace(/<[^>]*>/g,'').replace(/\n/g,' ').slice(0,200),
+  mainEntityOfPage: page.permalink || (config.url + url_for(page.path))
+}) %>
+</script>
 <% } %>

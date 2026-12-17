@@ -1,3 +1,35 @@
-<footer>
-
+<footer style="margin-top:32px;padding:20px clamp(0px,2vw,24px);border-top:var(--border);color:var(--gray);font-size:0.9rem;">
+  <div class="mx-auto" style="max-width:1280px;">
+    <div class="flex justify-between flex-wrap" style="gap:16px;">
+      <div>
+        <p style="margin:0;font-weight:600;color:var(--text);"><%= config.title %></p>
+        <p style="margin:6px 0 0;">© <%= date(new Date(), 'YYYY') %> <%= config.author || config.title %> · Powered by <a href="https://hexo.io/" target="_blank" rel="noopener" style="color:inherit;">Hexo</a> · Theme <a href="https://github.com/Hexo-theme-Jian/Hexo-theme-Jian" target="_blank" rel="noopener" style="color:inherit;">Jian</a></p>
+        <%
+          var icp = theme.icp;
+          var icpText = (icp && typeof icp === 'object') ? (icp.text || icp.name) : icp;
+          var icpUrl = (icp && typeof icp === 'object') ? icp.url : 'https://beian.miit.gov.cn/';
+          var beian = (theme.foot && theme.foot.beian) || (theme.footer && theme.footer.beian) || [];
+          if (!Array.isArray(beian)) beian = [beian].filter(Boolean);
+        %>
+        <% if (icpText) { %><p style="margin:6px 0 0;"><a href="<%= icpUrl || 'https://beian.miit.gov.cn/' %>" target="_blank" rel="noopener" style="color:inherit;"><%= icpText %></a></p><% } %>
+        <% beian.forEach(function(b){ if(!b) return; var t=b.text||b.name||b; var u=b.url||b.link||''; %>
+          <p style="margin:6px 0 0;"><% if(u){ %><a href="<%= u %>" target="_blank" rel="noopener" style="color:inherit;"><%= t %></a><% } else { %><span><%= t %></span><% } %></p>
+        <% }) %>
+      </div>
+      <div style="min-width:0;">
+        <% var flinks = (theme.footer && theme.footer.links) || []; %>
+        <% if (flinks.length) { %>
+          <div class="flex flex-wrap" style="gap:8px 16px;justify-content:flex-end;">
+            <% flinks.forEach(function(l){ %><a href="<%= l.url %>" style="color:inherit;text-decoration:none;"><%= l.name %></a><% }) %>
+          </div>
+        <% } %>
+        <% if (theme.footer && theme.footer.contact) { %>
+          <p style="margin:8px 0 0;"><%- theme.footer.contact %></p>
+        <% } %>
+        <% if (theme.footer && theme.footer.text) { %>
+          <p style="margin:8px 0 0;"><%- theme.footer.text %></p>
+        <% } %>
+      </div>
+    </div>
+  </div>
 </footer>

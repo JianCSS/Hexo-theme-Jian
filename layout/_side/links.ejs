@@ -1,0 +1,11 @@
+<section>
+      <%- partial('_header', {side: side}) %>
+    <div class="flex flex-col">
+      <% (side.items || []).forEach(function(link){ %>
+        <a href="<%= link.url || link.link || '#' %>" target="_blank" rel="noopener" style="padding:10px 0;border-bottom:var(--border);text-decoration:none;color:var(--text);display:block;">
+          <div style="font-weight:600;"><%= link.name || link.title %></div>
+          <% if (link.desc || link.description) { %><div style="color:var(--gray);font-size:12px;margin-top:4px;"><%= link.desc || link.description %></div><% } %>
+        </a>
+      <% }) %>
+    </div>
+</section>

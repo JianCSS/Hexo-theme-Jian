@@ -1,0 +1,28 @@
+<% var d = (theme.comments && theme.comments.disqus) || {}; %>
+<div id="disqus_thread">
+  <div class="comment-skeleton" aria-hidden="true">
+    <div class="sk-line sk-w40"></div><div class="sk-line"></div><div class="sk-line sk-w80"></div>
+  </div>
+</div>
+<script>
+  (function(){
+    function mount(){
+    var shortname = '<%= d.shortname || "" %>';
+    if (!shortname) return;
+    window.disqus_config = function () {
+      this.page.url = window.location.href;
+      this.page.identifier = window.location.pathname;
+      this.page.title = document.title;
+    };
+    if (window.DISQUS && window.DISQUS.reset) {
+      window.DISQUS.reset({ reload: true, config: window.disqus_config });
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = 'https://' + shortname + '.disqus.com/embed.js';
+    s.setAttribute('data-timestamp', +new Date());
+    (document.head || document.body).appendChild(s);
+    }
+    setTimeout(mount, 0);
+  })();
+</script>

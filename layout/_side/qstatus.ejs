@@ -1,0 +1,37 @@
+<section>
+  <%- partial('_header', {side: side}) %>
+  <div id="qexo-status" class="grid" style="--gap:8px;">
+    <div class="col12" style="text-align:center;padding:8px 0;">
+      <div id="qexo-status-posts" style="font-size:1.25rem;font-weight:700;color:var(--theme-color);">--</div>
+      <div style="color:var(--gray);font-size:12px;margin-top:4px;">文章</div>
+    </div>
+    <div class="col12" style="text-align:center;padding:8px 0;">
+      <div id="qexo-status-last" style="font-size:0.9rem;font-weight:700;color:var(--text);">--</div>
+      <div style="color:var(--gray);font-size:12px;margin-top:4px;">最近更新</div>
+    </div>
+  </div>
+  <div id="qexo-status-msg" style="display:none;color:var(--gray);font-size:12px;"></div>
+</section>
+<script>
+(function(){
+  var api = '<%= (side && side.api) || (theme.friends && theme.friends.qexo && theme.friends.qexo.api) || (theme.qexo && theme.qexo.api) || "" %>';
+  var msg = document.getElementById('qexo-status-msg');
+  if (!api) { if (msg) { msg.style.display='block'; msg.textContent='未配置 Qexo API'; } return; }
+  fetch(api.replace(/\/$/, '') + '/pub/status/').then(function(r){ return r.json(); }).then(function(res){
+    if (!res || !res.status || !res.data) { if (msg) { msg.style.display='block'; msg.textContent='暂无状态数据'; } return; }
+    var posts = document.getElementById('qexo-status-posts');
+    var last = document.getElementById('qexo-status-last');
+    if (posts) posts.textContent = res.data.posts || '--';
+    if (last && res.data.last) {
+      var t = Number(res.data.last);
+      var d = new Date((String(t).length <= 10 ? t * 1000 : t));
+      if (!isNaN(d.getTime())) {
+        var pad = function(n){ return String(n).padStart(2,'0'); };
+        last.textContent = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+      } else {
+        last.textContent = String(res.data.last);
+      }
+    }
+  }).catch(function(){ if (msg) { msg.style.display='block'; msg.textContent='状态加载失败'; } });
+})();
+</script>

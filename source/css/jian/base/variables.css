@@ -1,0 +1,32 @@
+:host,
+:root {
+    --blue: #3b82f6;
+    --gray: #6b7280;
+    --white: #fff;
+    --dark: #1f2937;
+    --red: #ef4444;
+    --green: #31c48d;
+    --yellow: #ffbf00;
+    --orange: #f97316;
+    --purple: #a855f7;
+    --pink: #ec4899;
+    --cyan: #06b6d4;
+    --indigo: #6366f1;
+    --miku: #39C5BB;
+    --border: 1px solid #e5e7eb;
+    --background: #ffffff; /* 主背景 */
+    --bg-secondary: #f2f3f7; /* 次要背景 */
+    --shadow-bg: var(--bg-secondary); /* 兼容旧名 */
+    --text: #334155;
+    --text-black: #334155;
+    --box-shadow: 0 1px 2px 0 rgb(0 0 0 / 5%);
+}
+
+.dark {
+    --border: 1px solid #2f3335;
+    --background: #111314; /* 主背景 */
+    --bg-secondary: #181a1b; /* 次要背景 */
+    --shadow-bg: var(--bg-secondary); /* 兼容旧名 */
+    --text: #f2f3f7;
+    background: var(--background);
+}

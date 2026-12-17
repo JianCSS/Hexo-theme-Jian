@@ -1,0 +1,53 @@
+.card {
+    background: var(--background);
+    border-radius: 5px;
+    border: var(--border);
+    color: var(--text);
+    box-shadow: var(--box-shadow);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* 新增：卡片组件细化 */
+.card-header {
+    padding: 1rem;
+    border-bottom: var(--border);
+    font-weight: bold;
+}
+
+.card-body {
+    padding: 1rem;
+}
+
+.card-footer {
+    padding: 1rem;
+    border-top: var(--border);
+    background: var(--bg-secondary);
+}
+
+.card-header>h1,
+.card-header>h2,
+.card-header>h3,
+.card-header>h4,
+.card-header>h5,
+.card-header>h6 {
+    margin: 0;
+}
+
+/* 卡片内容区块 */
+.card-section {
+    padding: 16px;
+    margin: 16px 0;
+    border-radius: 4px;
+    background: var(--bg-secondary);
+}
+
+.card-section:first-child {
+    margin-top: 0;
+}
+
+.card-section:last-child {
+    margin-bottom: 0;
+}
+/* 卡片网格 */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }

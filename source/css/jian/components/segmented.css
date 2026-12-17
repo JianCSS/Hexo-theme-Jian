@@ -1,0 +1,41 @@
+/* Segmented 分段选择器 */
+.segmented {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-secondary);
+  border: var(--border);
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.segmented-item {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 6px 14px;
+  font-size: 14px;
+  line-height: 1.2;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.segmented-item:hover { background: rgba(0,0,0,0.04); }
+.dark .segmented-item:hover { background: rgba(255,255,255,0.06); }
+
+.segmented-item.active {
+  background: var(--background);
+  color: var(--text);
+  box-shadow: var(--box-shadow);
+}
+
+.segmented-sm .segmented-item { padding: 4px 10px; font-size: 13px; }
+.segmented-block { display: flex; width: 100%; }
+.segmented-block .segmented-item { flex: 1; }

@@ -1,11 +1,61 @@
 <script>
-    <% if (theme.plugins.lazyload.enable) { %>
-        <%- partial('_plugins/other/lazyload') %>
+(function(){
+  function patchLoader(){
+    if (!window.Jian || !Jian.load || Jian.load.__deduped) return;
+    var _css = Jian.load.css.bind(Jian.load);
+    var _js = Jian.load.js.bind(Jian.load);
+    var seenCss = {};
+    var seenJs = {};
+    Jian.load.css = function(href){
+      if (!href) return;
+      var key = String(href);
+      if (seenCss[key]) return;
+      if (document.querySelector('link[rel="stylesheet"][href="' + key.replace(/"/g,'\"') + '"]')) { seenCss[key]=true; return; }
+      seenCss[key]=true;
+      return _css(href);
+    };
+    Jian.load.js = function(src, cb){
+      if (!src) { if (cb) cb(); return; }
+      var key = String(src);
+      if (seenJs[key] === 2) { if (cb) { try{cb();}catch(e){} } return; }
+      if (seenJs[key] === 1) {
+        // loading in progress; wait
+        var tries=0; var timer=setInterval(function(){ tries++; if(seenJs[key]===2 || document.querySelector('script[data-jian-loaded="'+key.replace(/"/g,'')+'"]')){ clearInterval(timer); if(cb) try{cb();}catch(e){} } else if(tries>100){ clearInterval(timer); if(cb) try{cb();}catch(e){} } }, 50);
+        return;
+      }
+      var existing = document.querySelector('script[src="' + key.replace(/"/g,'\"') + '"]');
+      if (existing) {
+        seenJs[key] = existing.dataset.jianLoaded ? 2 : 1;
+        if (seenJs[key] === 2) { if (cb) { try{cb();}catch(e){} } return; }
+        existing.addEventListener('load', function(){ seenJs[key]=2; if(cb) try{cb();}catch(e){} }, {once:true});
+        existing.addEventListener('error', function(){ seenJs[key]=2; if(cb) try{cb();}catch(e){} }, {once:true});
+        return;
+      }
+      seenJs[key]=1;
+      return _js(src, function(){ seenJs[key]=2; try{ var el=document.querySelector('script[src="' + key.replace(/"/g,'\"') + '"]'); if(el) el.dataset.jianLoaded='1'; }catch(e){} if(cb) cb(); });
+    };
+    Jian.load.__deduped = true;
+  }
+  function runPlugins(){
+    patchLoader();
+    <% var plugins = theme.plugins || {}; %>
+    <% if (plugins.lazyload && plugins.lazyload.enable) { %>
+      <%- partial('_plugins/other/lazyload') %>
     <% } %>
-    <% if (theme.plugins.lazyload.enable) { %>
-        <%- partial('_plugins/other/hljs') %>
+    <% if (plugins.highlight && plugins.highlight.enable) { %>
+      <%- partial('_plugins/other/hljs') %>
     <% } %>
-    <% if (theme.plugins.cache.enable) { %>
-        <%- partial('_plugins/other/cache') %>
+    <% if (plugins.cache && plugins.cache.enable) { %>
+      <%- partial('_plugins/other/cache') %>
     <% } %>
+  }
+  if (window.Jian) { runPlugins(); }
+  else {
+    window.addEventListener('load', function(){ if (window.Jian) runPlugins(); });
+    // also poll briefly for defer cases
+    var tries = 0; var t = setInterval(function(){
+      tries++; if (window.Jian) { clearInterval(t); runPlugins(); } else if (tries > 50) { clearInterval(t); }
+    }, 100);
+  }
+})();
 </script>

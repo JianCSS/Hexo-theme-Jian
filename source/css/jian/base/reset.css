@@ -1,0 +1,225 @@
+body {
+    background: #f2f3f7;
+    margin: 8px;
+    min-height: calc(100vh - 16px)
+}
+
+* {
+    color: var(--text);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+    color: var(--text)
+}
+
+p {
+    margin-top: 0.5em;
+    margin-bottom: 1em;
+    color: var(--text)
+}
+
+a {
+    text-decoration: none;
+    color: var(--theme-color, var(--blue));
+}
+
+/* 按钮内所有子内容跟随按钮颜色 */
+.btn *,
+button * {
+  color: inherit;
+}
+.btn svg, .btn svg *,
+button svg, button svg * {
+  fill: currentColor;
+}
+
+hr {
+    border: var(--border);
+    margin: 3px 5px;
+    border-radius: 10px
+}
+
+blockquote {
+    position: relative
+}
+
+blockquote {
+    border-radius: 5px;
+    margin: 1em 0;
+    padding: 10px 10px 10px 55px;
+    border: var(--border);
+    color: var(--text);
+    box-shadow: var(--box-shadow);
+    background: var(--background);
+}
+
+blockquote::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 1;
+    background-image: url(data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%3E%3Cpath%20d%3D%22M7.398%2010.3c0%20.773-.25%201.4-.747%201.88-.497.453-1.125.68-1.885.68-.916%200-1.676-.307-2.278-.92-.576-.613-.864-1.493-.864-2.64%200-1.227.34-2.427%201.021-3.6.707-1.2%201.69-2.147%202.946-2.84l.903%201.4c-.68.48-1.23%201.013-1.65%201.6-.392.587-.654%201.267-.785%202.04.236-.107.51-.16.825-.16.733%200%201.335.24%201.807.72.471.48.707%201.093.707%201.84zm7.226%200c0%20.773-.248%201.4-.746%201.88-.498.453-1.126.68-1.885.68-.917%200-1.676-.307-2.278-.92-.576-.613-.864-1.493-.864-2.64%200-1.227.34-2.427%201.02-3.6.708-1.2%201.69-2.147%202.947-2.84l.903%201.4c-.68.48-1.23%201.013-1.65%201.6-.392.587-.654%201.267-.785%202.04.236-.107.51-.16.825-.16.733%200%201.335.24%201.806.72.472.48.707%201.093.707%201.84z%22%20fill%3D%22%23e5e7eb%22%2F%3E%3C%2Fsvg%3E);
+    width: 40px;
+    height: 40px;
+    background-repeat: no-repeat;
+    background-size: cover
+}
+
+table {
+    border-radius: 5px;
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden
+}
+
+td.text-center,
+th.text-center {
+    text-align: center !important
+}
+
+td,
+th {
+    font-size: .9rem;
+    padding: 10px
+}
+
+tbody tr {
+    border-top: 1px solid #e9ecef
+}
+
+.dark tbody tr {
+    border-top: 1px solid #374151
+}
+
+tbody th {
+    text-align: unset
+}
+
+thead th {
+    background-color: var(--bg-secondary)
+}
+
+.dark thead th {
+    background-color: var(--bg-secondary);
+}
+
+input[type=checkbox] {
+    cursor: pointer;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 1em;
+    height: 1em;
+    border-radius: 3px;
+    outline: 0;
+    padding: 0;
+    margin: 3px 5px;
+    box-sizing: border-box;
+    background: 50% 50%no-repeat;
+    background-color: var(--background) !important;
+    border: var(--border) !important;
+    transition: background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out !important;
+    vertical-align: middle
+}
+
+input[type=radio] {
+    cursor: pointer;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    outline: 0;
+    padding: 0;
+    margin: 3px 5px;
+    box-sizing: border-box;
+    background: 50% 50% no-repeat;
+    background-color: var(--background) !important;
+    border: var(--border) !important;
+    transition: background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out !important;
+    vertical-align: middle;
+}
+
+input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    outline: none;
+    margin: 1rem 0;
+    padding: 0;
+    background: var(--bg-secondary);
+
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--blue);
+    cursor: pointer;
+    border: unset;
+}
+
+.block .dark,
+.dark .block {
+    background-color: #0f1112
+}
+
+/* Global scrollbar: hidden by default, subtle on hover */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+*:hover {
+    scrollbar-color: color-mix(in srgb, var(--text) 18%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+    background: transparent;
+}
+
+::-webkit-scrollbar-corner {
+    background-color: transparent;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+    border: none;
+}
+
+::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 4px;
+    border: none;
+}
+
+*:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+*:hover::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--text) 32%, transparent);
+}
+
+input[type=range]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--blue);
+    cursor: pointer;
+    border: unset;
+}
