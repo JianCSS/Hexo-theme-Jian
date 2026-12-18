@@ -1355,7 +1355,7 @@
         + '<button class="btn btn-sm bg-theme" id="cookie-accept">' + (cookieCfg.accept_text || '知道了') + '</button>'
         + (cookieCfg.more_url ? '<a class="btn btn-sm" href="' + cookieCfg.more_url + '" style="text-decoration:none;">' + (cookieCfg.more_text || '了解更多') + '</a>' : '')
         + '</div>';
-      document.body.appendChild(box);
+      stack.appendChild(box);
       box.querySelector('#cookie-accept').addEventListener('click', function(){
         localStorage.setItem('jian-cookie-accepted', '1');
         box.remove();
