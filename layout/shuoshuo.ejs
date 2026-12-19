@@ -1,0 +1,28 @@
+  <section>
+    <div class="mb32">
+      <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= page.title || '说说' %></h1>
+      <p style="margin:10px 0 0;color:var(--gray);"><%= page.description || '一些碎片想法与日常记录。' %></p>
+    </div>
+    <% var says = page.items || (site.data && site.data.shuoshuo) || []; %>
+    <% if (says && says.length) { %>
+      <div class="flex flex-col" style="gap:20px;">
+        <% says.forEach(function(item){ %>
+          <article style="padding:0 0 20px;border-bottom:var(--border);">
+            <div style="color:var(--gray);font-size:0.85rem;margin-bottom:8px;"><i class="bi bi-clock" style="margin-right:6px;"></i><%= item.date || '' %></div>
+            <div style="line-height:1.85;color:var(--text);"><%- item.content || item.text || '' %></div>
+            <% if (item.tags && item.tags.length) { %>
+              <div class="flex flex-wrap" style="gap:8px;margin-top:10px;">
+                <% item.tags.forEach(function(t){ %><span class="badge" style="background:var(--bg-secondary);color:var(--gray);border:var(--border);">#<%= t %></span><% }) %>
+              </div>
+            <% } %>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div style="color:var(--gray);">暂无说说内容。可在页面 front matter 中添加 `items`，或创建 `source/_data/shuoshuo.yml`。</div>
+    <% } %>
+    <% if (page.content && page.content.trim()) { %>
+      <div class="article-content" style="margin-top:24px;line-height:1.9;"><%- page.content %></div>
+    <% } %>
+  </section>
+

@@ -1,0 +1,147 @@
+  <section>
+    <div class="mb32">
+      <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= page.title || '友链' %></h1>
+      <p style="margin:10px 0 0;color:var(--gray);"><%= page.description || '一些朋友与有趣的站点。' %></p>
+    </div>
+
+    <%
+      var friendsCfg = theme.friends || {};
+      var linksCfg = theme.links || {};
+      var localEnabled = (friendsCfg.enable !== false) && (linksCfg.enable !== false) && (friendsCfg.local_enable !== false);
+      var dataName = friendsCfg.data || linksCfg.data || 'links';
+      var dataLinks = (site.data && (site.data[dataName] || site.data.links || site.data.friends)) || [];
+      if (dataLinks && !Array.isArray(dataLinks)) dataLinks = dataLinks.items || dataLinks.data || dataLinks.links || [];
+      var links = [];
+      if (localEnabled) {
+        links = page.links || dataLinks || linksCfg.items || friendsCfg.items || [];
+      } else {
+        links = page.links || [];
+      }
+    %>
+    <% if (links && links.length) { %>
+      <div class="grid" style="--gap:16px;">
+        <% links.forEach(function(link){ %>
+          <div class="col8" style="min-width:0;">
+            <a href="<%= link.url || link.link || '#' %>" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
+              <div class="flex items-center" style="gap:12px;padding:14px 0;border-bottom:var(--border);">
+                <% if (link.avatar || link.image) { %>
+                  <img class="avatar" src="<%= link.avatar || link.image %>" alt="<%= link.name || link.title %>" style="margin:0;width:48px;height:48px;border-radius:5px;object-fit:cover;">
+                <% } else { %>
+                  <div class="avatar" style="margin:0;width:48px;height:48px;border-radius:5px;"><%= String(link.name || link.title || '?').slice(0,1) %></div>
+                <% } %>
+                <div style="min-width:0;">
+                  <div style="font-weight:700;color:var(--text);"><%= link.name || link.title %></div>
+                  <div style="color:var(--gray);font-size:0.85rem;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= link.desc || link.description || link.url || '' %></div>
+                </div>
+              </div>
+            </a>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% var qexo = (theme.friends && theme.friends.qexo) || (theme.qexo && theme.qexo.friends) || {}; %>
+    <% if (qexo.enable && qexo.api) { %>
+      <div style="margin-top:24px;">
+        <h2 style="margin:0 0 12px;font-size:1.1rem;">友链列表</h2>
+        <div id="qexo-friends" class="grid" style="--gap:16px;"><div style="color:var(--gray);">加载中...</div></div>
+      </div>
+      <% if (qexo.apply !== false) { %>
+      <div style="margin-top:28px;padding-top:20px;border-top:var(--border);">
+        <h2 style="margin:0 0 12px;font-size:1.1rem;">申请友链</h2>
+        <p style="margin:0 0 14px;color:var(--gray);font-size:0.9rem;">填写站点信息后提交申请，等待站长审核。</p>
+        <div style="display:grid;gap:12px;max-width:560px;">
+          <input id="qexo-apply-name" class="input" type="text" placeholder="站点名称" style="width:100%;box-sizing:border-box;">
+          <input id="qexo-apply-url" class="input" type="url" placeholder="站点地址（https://...）" style="width:100%;box-sizing:border-box;">
+          <input id="qexo-apply-image" class="input" type="url" placeholder="头像/图标地址（https://...）" style="width:100%;box-sizing:border-box;">
+          <input id="qexo-apply-desc" class="input" type="text" placeholder="站点描述（可选）" style="width:100%;box-sizing:border-box;">
+        </div>
+        <div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button type="button" id="qexo-apply-submit" class="btn bg-theme" style="color:var(--theme-text);">提交申请</button>
+          <span id="qexo-apply-msg" style="color:var(--gray);font-size:0.85rem;"></span>
+        </div>
+      </div>
+      <% } %>
+      <script>
+        (function(){
+          var api = '<%= qexo.api %>'.replace(/\/$/, '');
+          var recaptchaKey = '<%= qexo.recaptcha_key || qexo.recaptcha || "" %>';
+          if (recaptchaKey && !window.__jianRecaptchaLoading) {
+            window.__jianRecaptchaLoading = true;
+            var s = document.createElement('script');
+            s.src = 'https://www.recaptcha.net/recaptcha/api.js?render=' + encodeURIComponent(recaptchaKey);
+            s.async = true; s.defer = true;
+            document.head.appendChild(s);
+          }
+          fetch(api + '/pub/friends/').then(function(r){return r.json()}).then(function(res){
+            var el = document.getElementById('qexo-friends');
+            if(!el) return;
+            if(!res || !res.data || !res.data.length){ el.innerHTML = '<div style="color:var(--gray);">暂无友链</div>'; return; }
+            el.innerHTML = res.data.map(function(f){
+              var name = f.name || ''; var url = f.url || '#'; var img = f.image || ''; var desc = f.description || '';
+              return '<div class="col8" style="min-width:0;"><a href="'+url+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">'
+                + '<div class="flex items-center" style="gap:12px;padding:14px 0;border-bottom:var(--border);">'
+                + (img ? '<img class="avatar" src="'+img+'" alt="'+name+'" style="margin:0;width:48px;height:48px;border-radius:5px;object-fit:cover;">' : '<div class="avatar" style="margin:0;width:48px;height:48px;border-radius:5px;">'+String(name||'?').slice(0,1)+'</div>')
+                + '<div style="min-width:0;"><div style="font-weight:700;color:var(--text);">'+name+'</div><div style="color:var(--gray);font-size:0.85rem;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+desc+'</div></div>'
+                + '</div></a></div>';
+            }).join('');
+          }).catch(function(){ var el=document.getElementById('qexo-friends'); if(el) el.innerHTML='<div style="color:var(--gray);">加载失败</div>'; });
+
+          var btn = document.getElementById('qexo-apply-submit');
+          function submitApply(token){
+            var name = (document.getElementById('qexo-apply-name')||{}).value || '';
+            var url = (document.getElementById('qexo-apply-url')||{}).value || '';
+            var image = (document.getElementById('qexo-apply-image')||{}).value || '';
+            var description = (document.getElementById('qexo-apply-desc')||{}).value || '';
+            var msg = document.getElementById('qexo-apply-msg');
+            var setMsg = function(t, ok){ if(!msg) return; msg.textContent=t; msg.style.color = ok ? 'var(--green)' : 'var(--red)'; };
+            name = name.trim(); url = url.trim(); image = image.trim(); description = description.trim();
+            if (!name || !url || !image) { setMsg('请填写名称、站点地址和头像地址', false); if(btn) btn.disabled=false; return; }
+            if (!/^https?:\/\/.+/i.test(url) || !/^https?:\/\/.+/i.test(image)) { setMsg('地址格式需以 http(s):// 开头', false); if(btn) btn.disabled=false; return; }
+            var body = 'name=' + encodeURIComponent(name) + '&url=' + encodeURIComponent(url) + '&image=' + encodeURIComponent(image) + '&description=' + encodeURIComponent(description);
+            if (token) body += '&verify=' + encodeURIComponent(token);
+            fetch(api + '/pub/ask_friend/', { method:'POST', body: body, headers:{ 'Content-Type':'application/x-www-form-urlencoded' } })
+              .then(function(r){ return r.json(); })
+              .then(function(res){
+                if (res && res.status) {
+                  setMsg('申请已提交，等待审核', true);
+                  ['qexo-apply-name','qexo-apply-url','qexo-apply-image','qexo-apply-desc'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+                } else {
+                  setMsg('提交失败：' + ((res && (res.msg || res.message)) || '未知错误'), false);
+                }
+              })
+              .catch(function(){ setMsg('网络错误，请稍后重试', false); })
+              .finally(function(){ if(btn) btn.disabled = false; });
+          }
+          if (btn) btn.addEventListener('click', function(){
+            var msg = document.getElementById('qexo-apply-msg');
+            var setMsg = function(t, ok){ if(!msg) return; msg.textContent=t; msg.style.color = ok ? 'var(--green)' : 'var(--red)'; };
+            btn.disabled = true; setMsg('提交中...', true);
+            if (recaptchaKey && window.grecaptcha && grecaptcha.ready) {
+              try {
+                grecaptcha.ready(function(){
+                  grecaptcha.execute(recaptchaKey, {action: 'submit'}).then(function(token){
+                    submitApply(token);
+                  }).catch(function(){ setMsg('人机验证失败，请重试', false); btn.disabled=false; });
+                });
+                return;
+              } catch(e) { /* fallback below */ }
+            }
+            if (recaptchaKey && !window.grecaptcha) {
+              setMsg('人机验证加载中，请稍后重试', false); btn.disabled=false; return;
+            }
+            submitApply('');
+          });
+        })();
+      </script>
+    <% } %>
+
+    <% if (page.content && page.content.trim()) { %>
+      <div class="article-content" style="margin-top:24px;line-height:1.9;"><%- page.content %></div>
+    <% } %>
+
+    <% if ((theme.comments && theme.comments.enable) && page.comments) { %>
+      <div style="margin-top:28px;padding-top:20px;border-top:var(--border);"><%- partial('_plugins/comments/main') %></div>
+    <% } %>
+  </section>
+

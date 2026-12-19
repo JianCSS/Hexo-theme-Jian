@@ -179,7 +179,8 @@ friends:
   qexo:
     enable: false
     api: ""
-    apply: true     # 友链申请表单
+    apply: true         # 友链申请表单
+    recaptcha_key: ""   # 可选：reCAPTCHA v3 site key，启用后申请会携带 verify token
 
 # =========================
 # Copyright / License
@@ -273,6 +274,17 @@ anti_mirror:
 # =========================
 # Plugins / Appearance / Build
 # =========================
+# =========================
+# Build accelerator (independent component)
+# =========================
+accelerator:
+  enable: true
+  memory: true   # generation-process cache (recommended for CI/Vercel)
+  disk: false    # local disk cache (optional)
+  deep: true     # cache Hexo locals/helpers during generation
+  precompile: true # precompile/cache ejs templates
+  log_stats: true
+
 plugins:
   math:
     enable: false
@@ -296,6 +308,8 @@ plugins:
       - testingcf.jsdelivr.net
   sw:
     enable: false
+    offline_url: /offline/   # 离线回退页面地址
+    offline_page: true       # 生成默认离线页面（可用 source/offline/index.md + layout: offline 自定义）
     # 订阅新文章通知（浏览器通知，需用户授权）
     notify:
       enable: true

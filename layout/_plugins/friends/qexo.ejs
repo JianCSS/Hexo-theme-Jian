@@ -25,7 +25,7 @@
                         for (let i = 0; i < friends.length; i++) {
                             document.getElementById(id).innerHTML +=
                                 `<a class="user-card" target="_blank" href="${friends[i].url}" title="${friends[i].description}">
-                                <img class="avatar" <%=(theme.plugins.lazyload.enable)?'lazyload':'src'%>="${friends[i].image}" height="60" width="60">
+                                <img class="avatar" <%=(theme.plugins.lazyload.enable)?'lazyload':'src'%>="${friends[i].image}" height="60" width="60" alt="${friends[i].name || ''}">
                                 <div class="info"><p class="name">${friends[i].name.slice(0, 6)}</p>
                             <p class="introduction">${friends[i].description.slice(0, 8)}</p>
                         </div>
@@ -56,7 +56,7 @@
     }
 
     qexo_url = "<%= (theme.friends && theme.friends.qexo && theme.friends.qexo.api) || (theme.friends && theme.friends.api) || (theme.qexo && theme.qexo.url) || '' %>"
-    Qexo_reCaptcha_Key=''
+    Qexo_reCaptcha_Key = "<%= (theme.friends && theme.friends.qexo && (theme.friends.qexo.recaptcha_key || theme.friends.qexo.recaptcha)) || '' %>"
 
     function friend_api() {
         let ask = function (token = '') {
@@ -128,11 +128,20 @@
             });
         }
         if (Qexo_reCaptcha_Key) {
-            grecaptcha.ready(function () {
-                grecaptcha.execute(reCaptcha, {action: 'submit'}).then(function (token) {
-                    ask(token)
+            var runRecaptcha = function () {
+                grecaptcha.ready(function () {
+                    grecaptcha.execute(Qexo_reCaptcha_Key, {action: 'submit'}).then(function (token) {
+                        ask(token)
+                    });
                 });
-            });
+            };
+            if (window.grecaptcha) { runRecaptcha(); }
+            else {
+                var s = document.createElement('script');
+                s.src = 'https://www.recaptcha.net/recaptcha/api.js?render=' + encodeURIComponent(Qexo_reCaptcha_Key);
+                s.onload = runRecaptcha;
+                document.head.appendChild(s);
+            }
         } else {
             ask()
         }

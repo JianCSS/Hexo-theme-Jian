@@ -24,12 +24,16 @@ function buildVersion(hexo) {
   return { version: hash, builtAt: new Date().toISOString(), posts: latest };
 }
 
-function swSource() {
+function swSource(cfg) {
+  cfg = cfg || {};
+  var offlineUrl = String(cfg.offline_url || '/offline/').trim() || '/offline/';
+  if (offlineUrl.charAt(0) !== '/') offlineUrl = '/' + offlineUrl;
   return `/* Jian SW plugin - update-safe */
 const CACHE_NAME = 'jian-site-cache';
 const META_CACHE = 'jian-site-meta';
 const VERSION_KEY = '/__sw_version__';
 const POSTS_KEY = '/__sw_posts__';
+const OFFLINE_URL = ${JSON.stringify(offlineUrl)};
 
 async function readMeta(key) {
   try { const c = await caches.open(META_CACHE); const r = await c.match(key); return r ? r.json() : null; } catch (e) { return null; }
@@ -82,7 +86,11 @@ async function checkHashTable() {
 
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
-  e.waitUntil((async () => { await self.clients.claim(); checkHashTable(); })());
+  e.waitUntil((async () => {
+    await self.clients.claim();
+    try { const c = await caches.open(CACHE_NAME); const r = await fetch(OFFLINE_URL, { cache: 'no-store' }); if (r && r.ok) await c.put(OFFLINE_URL, r.clone ? r.clone() : r); } catch (e) {}
+    checkHashTable();
+  })());
 });
 self.addEventListener('message', (e) => {
   if (e && e.data && e.data.type === 'CHECK_HASH') e.waitUntil(checkHashTable());
@@ -124,7 +132,7 @@ self.addEventListener('fetch', (event) => {
         return fresh;
       } catch (err) {
         const c = await caches.open(CACHE_NAME);
-        const cached = await c.match(req) || await c.match('/');
+        const cached = await c.match(req) || await c.match(OFFLINE_URL) || await c.match('/');
         return cached || new Response(offlineHTML(), { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
     })());
@@ -153,7 +161,34 @@ hexo.extend.generator.register('jian_sw_hash', function () {
 hexo.extend.generator.register('jian_sw_file', function () {
   const cfg = getCfg(this);
   if (!cfg.enable) return [];
-  return { path: 'sw.js', data: swSource() };
+  return { path: 'sw.js', data: swSource(cfg) };
+});
+
+hexo.extend.generator.register('jian_sw_offline_page', function () {
+  const cfg = getCfg(this);
+  if (!cfg.enable) return [];
+  if (cfg.offline_page === false) return [];
+  var offlineUrl = String(cfg.offline_url || '/offline/').trim() || '/offline/';
+  if (offlineUrl.charAt(0) !== '/') offlineUrl = '/' + offlineUrl;
+  // Only generate a default offline page when using the default-like path.
+  // Users can create source/offline/index.md (layout: offline) to customize.
+  var path = offlineUrl.replace(/^\//, '').replace(/\/$/, '') + '/index.html';
+  var normalized = path.replace(/index\.html$/, '').replace(/\/$/, '');
+  var pages = this.locals.get('pages').toArray();
+  var has = pages.some(function (p) {
+    var pp = String(p.path || '').replace(/index\.html$/, '').replace(/\/$/, '');
+    return pp === normalized;
+  });
+  if (has) return [];
+  return {
+    path: path,
+    layout: ['offline', 'page'],
+    data: {
+      title: 'Offline',
+      description: '网络连接不可用，且该页面尚未缓存。请检查网络后重试。',
+      layout: 'offline'
+    }
+  };
 });
 
 hexo.extend.filter.register('after_render:html', function (str) {

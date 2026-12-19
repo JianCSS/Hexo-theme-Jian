@@ -1,0 +1,11 @@
+<section style="min-height:calc(100vh - 160px);display:flex;align-items:center;justify-content:center;padding:40px 20px;">
+  <div style="max-width:560px;width:100%;text-align:center;">
+    <p style="margin:0 0 8px;font-size:0.85rem;letter-spacing:0.08em;color:var(--gray);text-transform:uppercase;">Offline</p>
+    <h1 style="margin:0;font-size:2rem;line-height:1.2;color:var(--text);">当前处于离线状态</h1>
+    <p style="margin:16px 0 0;color:var(--gray);line-height:1.9;"><%= (page && page.description) || '网络连接不可用，且该页面尚未缓存。请检查网络后重试。' %></p>
+    <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn bg-theme" style="color:var(--theme-text);" onclick="location.reload()">重新加载</button>
+      <a class="btn" href="<%- url_for('/') %>" style="text-decoration:none;">返回首页</a>
+    </div>
+  </div>
+</section>

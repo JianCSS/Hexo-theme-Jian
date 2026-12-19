@@ -32,7 +32,7 @@
           <a href="<%= eg.repo.replace(/\/$/, '') %>/<%= page.source %>" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;"><i class=\"bi bi-github\" style=\"margin-right:6px;\"></i><%= __('edit') %></a>
         <% } %>
         <div class="dropdown hover" style="display:inline-flex;align-items:center;">
-          <a href="javascript:void(0)" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;"><i class="bi bi-share"></i><%= __('share') %></a>
+          <button type="button" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;cursor:pointer;"><i class="bi bi-share"></i><%= __('share') %></button>
           <div class="dropdown-content" style="min-width:180px;padding:8px 0;">
             <% var shareUrl = encodeURIComponent(page.permalink || (config.url + url_for(page.path))); var shareTitle = encodeURIComponent(page.title || config.title); %>
             <a href="javascript:void(0)" onclick="navigator.clipboard.writeText(location.href).then(function(){if(window.Jian&&Jian.Toast)Jian.Toast('链接已复制','success')});return false;" style="display:block;padding:8px 12px;color:var(--text);text-decoration:none;"><i class=\"bi bi-link-45deg\" style=\"margin-right:8px;\"></i><%= __('copy_link') %></a>

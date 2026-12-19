@@ -48,6 +48,7 @@
     /* Responsive layout */
     .mobile-toc{ display:none; }
     .main-grid { display:grid !important; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:32px; align-items:stretch; }
+    .main-grid.no-side { grid-template-columns:minmax(0,1fr) !important; }
     .main-grid > * { min-width:0; margin:0 !important; max-width:100% !important; width:auto !important; flex:none !important; }
     .side-col > aside { min-height:100%; }
     .side-toc-card { position:sticky; top:88px; z-index:2; }
@@ -503,13 +504,21 @@
 
 <main id="main-content" class="main-content" tabindex="-1" style="display:flex;flex-direction:column;min-height:100vh;overflow-x:clip;padding:96px 0 24px 0;">
   <div class="mx-auto" style="max-width:1280px;width:100%;padding-left:clamp(16px,2.5vw,28px);padding-right:clamp(16px,2.5vw,28px);flex:1;box-sizing:border-box;">
-    <div class="grid main-grid gap32" style="align-items:start;">
+    <%
+      var _isNoSideLayout = (typeof page !== 'undefined' && page && (page.layout === '404' || page.layout === 'offline'));
+      var _sideParam = (typeof page !== 'undefined' && page.side !== undefined) ? page.side : (is_post() ? theme.side.post : theme.side.page);
+      var _sideHtml = ((typeof page !== 'undefined' && page.sidebar === false) || _isNoSideLayout) ? '' : partial('_partial/side', {sidels: _sideParam});
+      var _hasSide = !!(_sideHtml && String(_sideHtml).replace(/[\s\r\n\t]+/g, '').length > 0);
+    %>
+    <div class="grid main-grid gap32 <%= _hasSide ? '' : 'no-side' %>" style="align-items:start;">
       <div class="col16 main-col" style="min-width:0;min-height:100vh;">
         <%- body %>
       </div>
+      <% if (_hasSide) { %>
       <div class="col8 side-col" style="min-width:0;">
-        <%- partial('_partial/side', {sidels: page.side || (is_post() ? theme.side.post : theme.side.page)}) %>
+        <%- _sideHtml %>
       </div>
+      <% } %>
     </div>
   </div>
   <%- partial('_partial/footer') %>

@@ -67,21 +67,61 @@ git submodule update --init --recursive
 - `optimizer`：构建优化
 - `plugins.jsd_localize`：jsDelivr 本地化
 
-### 侧栏卡片（示例）
+### 侧栏卡片（支持的 layout）
+
+内置侧栏卡片 layout：`profile`、`user`、`info`、`toc`、`lastup`（最近文章）、`categories`、`tags`、`archives`、`stats`、`search`、`links`、`qfriends`、`qstatus`、`notify`、`social`、`music`、`copyright`、`text`。
 
 ```yaml
 side:
-  post: [user, toc, recent, tags]
-  page: [user, info, tags]
+  post: [toc, profile, recent, tags]
+  page: [profile, recent, search]
+  home: [profile, notice, recent, tags, stats]
+  archive: [categories, tags, stats]
+  category: [categories, recent]
+  tag: [tags, recent]
+  other: [recent]
+
   cards:
-    user:
-      layout: user
+    profile:
+      layout: profile
+      title: 关于
+      icon: bi bi-person-fill
+
     toc:
       layout: toc
       title: 目录
-    info:
-      layout: info
-      title: { zh-CN: "站点信息", en: "Site Info" }
+      icon: bi bi-list-ul
+      max_depth: 3
+
+    recent:
+      layout: lastup
+      title: 最近文章
+      icon: bi bi-clock-fill
+      limit: 5
+
+    notice:
+      layout: text
+      title: 公告
+      icon: bi bi-bell-fill
+      content:
+        - 欢迎来到我的博客
+
+    qstatus:
+      layout: qstatus
+      title: 站点状态
+      icon: bi bi-activity
+      api: ""   # 默认使用 friends.qexo.api
+```
+
+页面可单独覆盖侧栏：
+
+```md
+---
+side:
+  - toc
+  - recent
+sidebar: false   # 完全关闭侧栏（主内容区自动占满）
+---
 ```
 
 `title/placeholder/description/content` 支持 i18n 对象：
@@ -92,9 +132,37 @@ title:
   en: Categories
 ```
 
-## 页面 Front Matter
+## 页面类型 / Front Matter
 
-常用页面可通过 `layout` 指定：
+> 推荐直接使用 `layout: xxx`（Hexo 会命中对应模板）。旧的 `type: xxx` 写法仍兼容（由 `page.ejs` 分发）。
+
+### 文章（`source/_posts/*.md`）
+
+```md
+---
+title: 文章标题
+date: 2026-03-11 12:00:00
+tags: [Demo]
+categories: [Docs]
+description: 摘要
+headimg: https://example.com/cover.jpg
+toc: true
+sidebar: true
+comments: true
+copyright: true
+---
+```
+
+### 普通页面
+
+```md
+---
+title: 页面标题
+layout: page
+---
+```
+
+### 友链（links/friends）
 
 ```md
 ---
@@ -103,16 +171,179 @@ layout: links
 ---
 ```
 
-内置页面布局包括：`links`、`moments`、`shuoshuo`、`timeline`、`album`、`bangumi`、`search`。  
-文章页/普通页使用 `post` / `page`。
+数据文件 `source/_data/links.yml`：
 
-常用字段（按页面/文章支持情况）：
+```yml
+- name: Hexo
+  url: https://hexo.io/
+  avatar: https://hexo.io/logo.svg
+  desc: 博客框架
+```
 
-- `headimg`：文章头图
-- `toc: false`：关闭目录
-- `sidebar: false`：关闭侧栏
-- `side` / `side_cards`：页面级侧栏覆盖
-- `copyright`：文章版权覆盖
+### 说说（shuoshuo/says）
+
+```md
+---
+title: 说说
+layout: shuoshuo
+items:
+  - date: 2026-03-10 20:30
+    content: 内容
+    tags: [日常]
+---
+```
+
+### 朋友圈（moments/friends-circle）
+
+```md
+---
+title: 朋友圈
+layout: moments
+items:
+  - author: 名称
+    avatar: https://...
+    date: 2026-03-09
+    title: 标题
+    link: https://...
+    desc: 描述
+---
+```
+
+### 时间线（timeline）
+
+```md
+---
+title: 时间线
+layout: timeline
+items:
+  - date: 2026-03
+    title: 事件
+    content: 说明
+---
+```
+
+### 相册（album/photos）
+
+```md
+---
+title: 相册
+layout: album
+photos:
+  - title: 图片名
+    url: https://...
+---
+```
+
+### 追番/影视（bangumi/anime/movies）
+
+```md
+---
+title: 追番
+layout: bangumi
+# 可选手动数据（优先）；也可不填并启用编译期获取
+items:
+  - title: 作品名
+    type: 番剧
+    status: 追更中
+    progress: 8/12
+    score: 8.5
+    cover: https://...
+    desc: 简介
+---
+```
+
+编译期自动获取（Bilibili / 萌娘百科 / yuc.wiki），在**页面 front matter** 里配置（不放主题配置）。结果写入页面 `items`（手动 `items` 优先；网络失败会回退缓存）：
+
+```md
+---
+title: 追番
+layout: bangumi
+bangumi:
+  source: [bilibili, moegirl, yuc]
+  bilibili:
+    uid: "123456"
+    type: 1   # 1=番剧 2=追剧
+  moegirl:
+    titles: ["葬送的芙莉莲", "孤独摇滚！"]
+  yuc:
+    season: current   # 本季度；或 202604 / 2026-04 / 完整URL
+    # url: "https://yuc.wiki/202604/"
+---
+```
+
+`yuc` 会按季度页面抓取本季番剧，并自动标注更新星期/播出时间（按星期分组）。
+
+### 搜索 / 标签 / 分类
+
+```md
+---
+title: 搜索
+layout: search
+---
+```
+
+```md
+---
+title: 标签
+layout: tags
+---
+```
+
+```md
+---
+title: 分类
+layout: categories
+---
+```
+
+### 404 / 离线页
+
+`source/404.md`：
+
+```md
+---
+title: 404
+layout: "404"
+permalink: /404.html
+---
+```
+
+`source/offline/index.md`：
+
+```md
+---
+title: 离线
+layout: offline
+---
+```
+
+### 文档页（多层级 layout: doc）
+
+```md
+---
+title: 文档
+layout: doc
+sidebar: false
+---
+```
+
+导航数据放在 `source/_data/docs.yml`：
+
+```yml
+- title: 开始
+  items:
+    - title: 概览
+      path: /docs/
+    - title: 配置
+      path: /docs/config/
+      items:
+        - title: 侧栏
+          path: /docs/config/sidebar/
+```
+
+`doc` 布局支持分组 + 二级子项，适合文档/教程。
+
+常用字段：`headimg`、`toc`、`sidebar`、`side`/`side_cards`、`comments`、`copyright`。
 
 ## 友链
 
@@ -143,14 +374,16 @@ friends:
   items: []         # 兼容旧配置（不推荐）
   qexo:
     enable: false
-    api: ""         # Qexo 地址，如 https://admin.example.com
-    apply: true     # 友链申请表单
+    api: ""             # Qexo 地址，如 https://admin.example.com
+    apply: true         # 友链申请表单
+    recaptcha_key: ""   # 可选：reCAPTCHA v3 site key
 ```
 
 说明：
 - 内置友链优先级：页面 front matter `links` > `source/_data/links.yml`（或 `friends.data` 指定的数据文件）> 旧版 `friends.items` / `links.items`。
 - `friends.enable: false` 可关闭内置/本地友链显示（不影响 Qexo）。
 - Qexo 开启后，友链页会加载 Qexo 友链列表；`apply: true` 时显示申请表单（`/pub/ask_friend/`）。
+- 配置 `friends.qexo.recaptcha_key`（reCAPTCHA v3 site key）后，申请会先执行人机验证并携带 `verify` token（参考 Qexo-Friends）。
 - 可选侧栏卡片 `qstatus` 可显示 Qexo `/pub/status/`（文章数/最近更新）。
 
 ## 搜索
@@ -226,6 +459,8 @@ search:
 plugins:
   sw:
     enable: true
+    offline_url: /offline/   # 离线回退页面地址
+    offline_page: true       # 生成默认离线页面
     notify:
       enable: true
       title: "站点更新"
@@ -236,9 +471,66 @@ plugins:
 说明：
 - 构建时生成 `sw.js` 与 `sw-hash.json`（版本 hash + 最新文章列表）。
 - `sw-hash.json` 使用 `no-store` 检查，不阻塞页面加载；检测到新版本会清理旧缓存并通知页面。
-- 离线时：已缓存页面可访问；未缓存页面显示离线提示页。
+- 离线时：已缓存页面可访问；未缓存页面优先使用 `offline_url` 对应页面，若无缓存则显示内置离线回退页。
+- 可自定义离线页面（类似 404）：创建 `source/offline/index.md`，设置 `layout: offline`（或使用主题默认生成的离线页）。
 - 新文章订阅：前端调用 `Jian.swSubscribe()` 请求浏览器通知权限；后续检测到新文章时弹出通知（需用户授权）。
 - 服务器需为 `sw.js` / `sw-hash.json` 设置不缓存（`no-cache, no-store, must-revalidate`）。
+
+## 评论
+
+```yml
+comments:
+  enable: true
+  provider: waline   # waline | twikoo | giscus | artalk | disqus
+  waline:
+    serverURL: ""
+    lang: zh-CN
+  twikoo:
+    envId: ""
+  giscus:
+    repo: ""
+    repoId: ""
+    category: ""
+    categoryId: ""
+```
+
+页面可用 `comments: false` 关闭。
+
+## 版权 / 许可
+
+```yml
+copyright:
+  enable: true
+  license: CC BY-NC-SA 4.0
+  license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+  text: ""      # 自定义文案（可选）
+  copy:
+    enable: false
+    mode: append   # append | notice
+    text: "转载请注明出处：{title} - {url}"
+    toast: "已复制，已附带出处信息"
+```
+
+## 文章 Front Matter
+
+```md
+---
+title: 标题
+date: 2026-03-11 12:00:00
+tags: [Demo]
+categories: [Docs]
+description: 摘要
+headimg: https://example.com/cover.jpg
+toc: true
+sidebar: true
+comments: true
+copyright: true
+---
+```
+
+## 友链
+
+见上方“友链”章节；本地友链推荐使用 `source/_data/links.yml`，Qexo 使用 `friends.qexo` 配置。
 
 ## 开发说明
 

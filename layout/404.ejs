@@ -5,7 +5,7 @@
     <p style="margin:0 0 24px;color:var(--gray);line-height:1.8;">你访问的页面可能已被移动、删除，或者链接有误。</p>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
       <a class="btn bg-theme" href="<%- url_for('/') %>">返回首页</a>
-      <a class="btn" href="javascript:history.back()">返回上一页</a>
+      <button class="btn" type="button" onclick="history.back()">返回上一页</button>
     </div>
   </div>
 </section>

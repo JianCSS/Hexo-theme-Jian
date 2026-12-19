@@ -1,0 +1,116 @@
+  <section class="bangumi-page">
+    <div class="mb32">
+      <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= page.title || '追番 / 影视' %></h1>
+      <p style="margin:10px 0 0;color:var(--gray);"><%= page.description || '' %></p>
+    </div>
+    <%
+      var works = page.items || (site.data && (site.data.bangumi || site.data.movies)) || [];
+      var groups = page.groups || null;
+      if (!groups) {
+        var hasGroup = works.some(function(w){ return w.group || w.category; });
+        if (hasGroup) {
+          var map = {};
+          works.forEach(function(w){
+            var g = w.group || w.category || '未分组';
+            if (!map[g]) map[g] = [];
+            map[g].push(w);
+          });
+          groups = Object.keys(map).map(function(k){ return { title: k, items: map[k] }; });
+        } else {
+          groups = [{ title: '', items: works }];
+        }
+      }
+      function collectTags(items){
+        var set = {};
+        (items||[]).forEach(function(w){
+          var tags = w.tags || w.tag || w.genre || [];
+          if (typeof tags === 'string') tags = tags.split(/[,，\/\s]+/);
+          (tags||[]).forEach(function(t){ t=String(t||'').trim(); if(t) set[t]=1; });
+          if (w.type) set[String(w.type).trim()] = 1;
+        });
+        return Object.keys(set);
+      }
+      function collectStatuses(items){
+        var set = {};
+        (items||[]).forEach(function(w){ var s=String(w.status||'').trim(); if(s) set[s]=1; });
+        return Object.keys(set);
+      }
+      var allItems = [];
+      groups.forEach(function(g){ (g.items||[]).forEach(function(w){ allItems.push(w); }); });
+      var allStatuses = collectStatuses(allItems);
+      var allTags = collectTags(allItems);
+    %>
+    <div class="bangumi-filter" style="margin:0 0 24px;display:flex;flex-direction:column;gap:12px;padding:14px 0;border-bottom:var(--border);width:100%;">
+      <div style="display:flex;gap:12px;align-items:center;width:100%;">
+        <input class="input bangumi-search" type="search" placeholder="搜索番剧 / 影视..." aria-label="搜索番剧影视" style="width:100%;max-width:none;flex:1;">
+        <div class="bangumi-count" style="font-size:0.82rem;color:var(--gray);white-space:nowrap;"></div>
+      </div>
+      <% if (allStatuses.length) { %>
+        <div class="bangumi-filter-row" style="display:flex;gap:8px;align-items:center;width:100%;flex-wrap:wrap;">
+          <span style="font-size:0.82rem;color:var(--gray);min-width:36px;">状态</span>
+          <div class="segmented segmented-sm segmented-block" role="radiogroup" aria-label="状态筛选" style="flex:1;min-width:0;flex-wrap:wrap;">
+            <button type="button" class="segmented-item bangumi-filter-btn active" data-filter="status" data-value="">全部</button>
+            <% allStatuses.forEach(function(s){ %>
+              <button type="button" class="segmented-item bangumi-filter-btn" data-filter="status" data-value="<%= s %>"><%= s %></button>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+      <% if (allTags.length) { %>
+        <div class="bangumi-filter-row" style="display:flex;gap:8px;align-items:center;width:100%;flex-wrap:wrap;">
+          <span style="font-size:0.82rem;color:var(--gray);min-width:36px;">分类</span>
+          <div class="segmented segmented-sm segmented-block" role="radiogroup" aria-label="标签筛选" style="flex:1;min-width:0;flex-wrap:wrap;">
+            <button type="button" class="segmented-item bangumi-filter-btn active" data-filter="tag" data-value="">全部</button>
+            <% allTags.forEach(function(t){ %>
+              <button type="button" class="segmented-item bangumi-filter-btn" data-filter="tag" data-value="<%= t %>"><%= t %></button>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+    <div class="bangumi-groups">
+    <% groups.forEach(function(group){ %>
+      <div class="bangumi-group" data-group-title="<%= group.title || '' %>">
+      <% if (group.title) { %><h2 style="margin:24px 0 12px;font-size:1.1rem;display:flex;align-items:center;gap:8px;"><span style="width:8px;height:8px;border-radius:999px;background:var(--theme-color);display:inline-block;"></span><%= group.title %></h2><% } %>
+      <div class="bangumi-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;">
+        <% (group.items || []).forEach(function(w){ 
+             var tags = w.tags || w.tag || w.genre || [];
+             if (typeof tags === 'string') tags = tags.split(/[,，\/\s]+/);
+             tags = (tags||[]).map(function(x){return String(x||'').trim();}).filter(Boolean);
+             if (w.type && tags.indexOf(String(w.type).trim())===-1) tags.push(String(w.type).trim());
+             var searchText = [w.title,w.desc,w.status,(tags||[]).join(' '),w.progress,w.score,w.weekday,w.broadcast].join(' ').toLowerCase();
+        %>
+          <article class="bangumi-item" data-status="<%= (w.status||'') %>" data-tags="<%= tags.join('|') %>" data-search="<%= searchText.replace(/"/g,'&quot;') %>" style="min-width:0;">
+            <a href="<%= w.url || w.link || '#' %>" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit;">
+              <div style="position:relative;width:100%;aspect-ratio:3/4;border-radius:5px;overflow:hidden;background:var(--bg-secondary);">
+                <% if (w.cover || w.image) { %>
+                  <img src="<%= w.cover || w.image %>" alt="<%= w.title || '' %>" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
+                <% } %>
+                <% if (w.status) { %><span class="badge bg-theme" style="position:absolute;left:8px;top:8px;font-size:0.72rem;"><%= w.status %></span><% } %>
+              </div>
+              <div style="padding-top:8px;min-width:0;">
+                <div style="font-weight:700;color:var(--text);font-size:0.92rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><%= w.title || '' %></div>
+                <div style="margin-top:4px;color:var(--gray);font-size:0.78rem;line-height:1.5;display:flex;gap:8px;flex-wrap:wrap;">
+                  <% if (w.broadcast || w.weekday) { %><span><i class="bi bi-calendar-event" style="margin-right:4px;"></i><%= w.broadcast || w.weekday %></span><% } %>
+                  <% if (w.progress) { %><span><%= w.progress %></span><% } %>
+                  <% if (w.score) { %><span>★ <%= w.score %></span><% } %>
+                  <% if (w.type) { %><span><%= w.type %></span><% } %>
+                </div>
+                <% if (w.desc) { %><div style="margin-top:6px;color:var(--gray);font-size:0.78rem;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><%= w.desc %></div><% } %>
+              </div>
+            </a>
+          </article>
+        <% }) %>
+      </div>
+      </div>
+    <% }) %>
+    </div>
+    <div class="bangumi-empty alert alert-soft" style="display:none;margin-top:16px;">没有匹配的条目。</div>
+    <% if (page.content && page.content.trim()) { %>
+      <div class="article-content" style="margin-top:24px;line-height:1.9;"><%- page.content %></div>
+    <% } %>
+    <style>
+      .bangumi-filter .segmented{max-width:100%;}
+      .bangumi-filter .segmented-item{font-size:0.82rem;}
+    </style>
+  </section>

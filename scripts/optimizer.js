@@ -13,8 +13,12 @@ const path = require('path');
 const http = require('http');
 const https = require('https');
 const crypto = require('crypto');
+let _accel;
+function getAccel(){ if (_accel !== undefined) return _accel; try { _accel = require('./accelerator'); } catch(e) { _accel = null; } return _accel; }
 
-function fetchText(url, timeout = 5000) {
+function fetchText(url, timeout = 5000, hexo) {
+  const acc = getAccel();
+  if (acc && hexo) return acc.fetchTextCached(hexo, url, timeout, { disk: false, key: 'text:' + url });
   return new Promise((resolve) => {
     try {
       const lib = url.startsWith('https:') ? https : http;
@@ -155,6 +159,43 @@ function minifyJS(js) {
     .replace(/\s+$/gm, '')
     .replace(/\n{2,}/g, '\n')
     .trim();
+}
+
+function minifyHTML(html, cfg) {
+  if (!html) return html;
+  let out = String(html);
+  const stash = [];
+  function stashPut(s) { const k = `___HTML_STASH_${stash.length}___`; stash.push(s); return k; }
+
+  // Preserve pre/textarea/script/style
+  out = out.replace(/<(pre|textarea|code)(\b[^>]*)>[\s\S]*?<\/\1>/gi, function(m){ return stashPut(m); });
+  out = out.replace(/<script(\b[^>]*)>([\s\S]*?)<\/script>/gi, function(m, attrs, code) {
+    const a = String(attrs || '');
+    const type = (a.match(/\btype\s*=\s*["']([^"']+)["']/i) || [,''])[1].toLowerCase();
+    const isExecutable = !type || type === 'text/javascript' || type === 'application/javascript' || type === 'module';
+    if (isExecutable && cfg.minify_inline_js !== false) {
+      const min = minifyJS(code);
+      return stashPut(`<script${a}>${min}</script>`);
+    }
+    return stashPut(m);
+  });
+  out = out.replace(/<style(\b[^>]*)>([\s\S]*?)<\/style>/gi, function(m, attrs, code) {
+    if (cfg.minify_inline_css !== false) {
+      const min = minifyCSS(code, { merge_props: !!cfg.merge_css_props });
+      return stashPut(`<style${attrs || ''}>${min}</style>`);
+    }
+    return stashPut(m);
+  });
+
+  // Remove comments (except conditional)
+  out = out.replace(/<!--(?!\[if|\s*<!|>)[\s\S]*?-->/g, '');
+  // Collapse whitespace
+  out = out.replace(/>\s+</g, '><');
+  out = out.replace(/\s{2,}/g, ' ');
+  out = out.trim();
+
+  out = out.replace(/___HTML_STASH_(\d+)___/g, function(_,i){ return stash[Number(i)] || ''; });
+  return out;
 }
 
 function isLocalAsset(src) {
@@ -311,7 +352,7 @@ hexo.extend.filter.register('after_generate', async function () {
     }
     const extList = Array.from(externalJs).slice(0, Number(cfg.max_external_js || 10));
     for (const url of extList) {
-      const txt = await fetchText(url);
+      const txt = await fetchText(url, 5000, this);
       if (txt) addTokens(txt);
     }
     haystack = tokenSet;
@@ -363,6 +404,27 @@ hexo.extend.filter.register('after_generate', async function () {
   }
 
   const replacedOriginals = new Set();
+
+  // Optimize all JS/CSS assets by default when optimizer is enabled
+  if (cfg.minify_js !== false) {
+    await Promise.all(jsFiles.map(async (f) => {
+      if (jsBundleCache.has('min:' + f)) return;
+      const js = await readRoute(route, f);
+      if (js == null) return;
+      jsBundleCache.set('min:' + f, true);
+      route.set(f, minifyJS(js));
+    }));
+  }
+  if (cfg.minify_css !== false) {
+    await Promise.all(cssFiles.map(async (f) => {
+      if (cssBundleCache.has('min:' + f)) return;
+      const css = await readRoute(route, f);
+      if (css == null) return;
+      cssBundleCache.set('min:' + f, true);
+      route.set(f, minifyCSS(css, { merge_props: !!cfg.merge_css_props }));
+    }));
+  }
+
   // Rewrite HTML per page
   for (const r of htmlFiles) {
     let html = htmlMap[r] || '';
@@ -427,7 +489,7 @@ hexo.extend.filter.register('after_generate', async function () {
           if (js == null) continue;
           combined += `\n/* ${f} */\n;` + js + '\n;';
         }
-        if (cfg.minify_js) combined = minifyJS(combined);
+        if (cfg.minify_js !== false) combined = minifyJS(combined);
         jsBundleRoute = `assets/page-${hash(key + combined)}.js`;
         route.set(jsBundleRoute, combined);
         jsBundleCache.set(key, jsBundleRoute);
@@ -444,7 +506,7 @@ hexo.extend.filter.register('after_generate', async function () {
         const defer = /\bdefer\b/i.test(attrs) ? ' defer' : '';
         return `<script src="/${jsBundleRoute}"${defer}></script>`;
       });
-    } else if (cfg.minify_js && deps.js.length) {
+    } else if (cfg.minify_js !== false && deps.js.length) {
       // minify local JS files in place (no bundling/removal)
       for (const f of deps.js) {
         if (jsBundleCache.has('min:' + f)) continue;
@@ -455,7 +517,7 @@ hexo.extend.filter.register('after_generate', async function () {
       }
     }
 
-    if (cfg.minify_html !== false) html = minifyHTML(html);
+    if (cfg.minify_html !== false) html = minifyHTML(html, cfg);
     htmlMap[r] = html;
     route.set(r, html);
   }

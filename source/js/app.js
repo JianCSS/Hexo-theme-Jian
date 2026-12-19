@@ -131,11 +131,63 @@
     else if (saved === 'false') { root.dark.set(false); }
   }
 
+  function initBangumiFilter() {
+    var page = document.querySelector('.bangumi-page');
+    if (!page || page.__jianBangumiInit) return;
+    page.__jianBangumiInit = true;
+    var input = page.querySelector('.bangumi-search');
+    var btns = page.querySelectorAll('.bangumi-filter-btn');
+    var items = page.querySelectorAll('.bangumi-item');
+    var groups = page.querySelectorAll('.bangumi-group');
+    var empty = page.querySelector('.bangumi-empty');
+    var state = { status: '', tag: '', q: '' };
+    function apply() {
+      var q = (state.q || '').toLowerCase().trim();
+      var shown = 0;
+      Array.prototype.forEach.call(items, function (el) {
+        var ok = true;
+        if (state.status && (el.getAttribute('data-status') || '') !== state.status) ok = false;
+        if (ok && state.tag) {
+          var tags = (el.getAttribute('data-tags') || '').split('|').filter(Boolean);
+          if (tags.indexOf(state.tag) === -1) ok = false;
+        }
+        if (ok && q) {
+          var hay = (el.getAttribute('data-search') || '').toLowerCase();
+          if (hay.indexOf(q) === -1) ok = false;
+        }
+        el.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      Array.prototype.forEach.call(groups, function (g) {
+        var any = g.querySelectorAll('.bangumi-item:not([style*="display: none"])').length;
+        g.style.display = any ? '' : 'none';
+      });
+      if (empty) empty.style.display = shown ? 'none' : '';
+      var count = page.querySelector('.bangumi-count');
+      if (count) count.textContent = shown + ' / ' + items.length;
+    }
+    Array.prototype.forEach.call(btns, function (btn) {
+      btn.addEventListener('click', function () {
+        var type = btn.getAttribute('data-filter');
+        var val = btn.getAttribute('data-value') || '';
+        state[type] = val;
+        Array.prototype.forEach.call(btns, function (b) {
+          if (b.getAttribute('data-filter') === type) b.classList.toggle('active', (b.getAttribute('data-value') || '') === val);
+        });
+        apply();
+      });
+    });
+    if (input) input.addEventListener('input', function () { state.q = input.value || ''; apply(); });
+  }
+  root.initBangumiFilter = initBangumiFilter;
+
   document.addEventListener('DOMContentLoaded', function () {
     initDark();
+    initBangumiFilter();
     root.onload.run();
     root.console.logo();
   });
+  document.addEventListener('pjax:success', function () { initBangumiFilter(); });
 
   // Keep scroll listener for lazyload if used
   document.addEventListener('scroll', function () {

@@ -1,0 +1,76 @@
+  <section>
+    <div class="mb32">
+      <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= page.title || '相册' %></h1>
+      <p style="margin:10px 0 0;color:var(--gray);"><%= page.description || '' %></p>
+    </div>
+    <%
+      var photos = page.photos || page.items || page.images || (site.data && site.data.album) || [];
+      var groups = page.groups || null;
+      function normalizePhoto(p){
+        if (!p) return null;
+        if (typeof p === 'string') return { url: p, title: '' };
+        return p;
+      }
+      function flatten(arr){
+        var out = [];
+        (arr||[]).forEach(function(p){
+          p = normalizePhoto(p);
+          if (!p) return;
+          if (Array.isArray(p.images) && p.images.length) {
+            p.images.forEach(function(img, idx){
+              var it = normalizePhoto(img) || {};
+              out.push({
+                url: it.url || it.image || it.src || '',
+                title: it.title || p.title || '',
+                desc: it.desc || p.desc || '',
+                group: p.group || p.category
+              });
+            });
+          } else {
+            out.push({
+              url: p.url || p.image || p.src || '',
+              title: p.title || p.name || '',
+              desc: p.desc || p.description || '',
+              group: p.group || p.category
+            });
+          }
+        });
+        return out.filter(function(x){ return x.url; });
+      }
+      if (!groups) {
+        var flat = flatten(photos);
+        var hasGroup = flat.some(function(w){ return w.group; });
+        if (hasGroup) {
+          var map = {};
+          flat.forEach(function(w){ var g=w.group||'未分组'; (map[g]||(map[g]=[])).push(w); });
+          groups = Object.keys(map).map(function(k){ return { title:k, items:map[k] }; });
+        } else {
+          groups = [{ title: '', items: flat }];
+        }
+      } else {
+        groups = groups.map(function(g){ return { title: g.title||g.name||'', items: flatten(g.items||g.photos||g.images||[]) }; });
+      }
+      var total = 0; groups.forEach(function(g){ total += (g.items||[]).length; });
+    %>
+    <% if (total) { %>
+      <% groups.forEach(function(group){ %>
+        <% if (group.title) { %><h2 style="margin:24px 0 12px;font-size:1.1rem;display:flex;align-items:center;gap:8px;"><span style="width:8px;height:8px;border-radius:999px;background:var(--theme-color);display:inline-block;"></span><%= group.title %></h2><% } %>
+        <div class="album-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;">
+          <% (group.items || []).forEach(function(p){ %>
+            <figure style="margin:0;min-width:0;">
+              <a href="<%= p.url %>" target="_blank" rel="noopener" style="display:block;text-decoration:none;">
+                <img src="<%= p.url %>" alt="<%= p.title || '' %>" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:5px;background:var(--bg-secondary);">
+              </a>
+              <% if (p.title) { %><figcaption style="margin-top:8px;font-size:0.82rem;color:var(--gray);line-height:1.5;"><%= p.title %></figcaption><% } %>
+            </figure>
+          <% }) %>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div class="alert alert-soft">暂无相册内容。</div>
+    <% } %>
+
+    <% if (page.content && page.content.trim()) { %>
+      <div class="article-content" style="margin-top:24px;line-height:1.9;"><%- page.content %></div>
+    <% } %>
+  </section>

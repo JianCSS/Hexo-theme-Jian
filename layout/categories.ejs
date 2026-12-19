@@ -1,0 +1,18 @@
+  <section>
+    <div class="mb32">
+      <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= page.title || '分类' %></h1>
+      <p style="margin:10px 0 0;color:var(--gray);">共 <%= site.categories.length %> 个分类</p>
+    </div>
+    <div class="flex flex-col" style="gap:12px;">
+      <% site.categories.sort('name').each(function(cat){ %>
+        <a href="<%- url_for(cat.path) %>" style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:var(--border);text-decoration:none;color:var(--text);">
+          <span><i class="bi bi-folder2" style="margin-right:10px;color:var(--gray);"></i><%= cat.name %></span>
+          <span class="badge bg-theme"><%= cat.length %></span>
+        </a>
+      <% }) %>
+    </div>
+    <% if (page.content && page.content.trim()) { %>
+      <div class="article-content" style="margin-top:24px;line-height:1.9;"><%- page.content %></div>
+    <% } %>
+  </section>
+

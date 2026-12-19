@@ -1,0 +1,65 @@
+  <article>
+    <% if (page.headimg) { %>
+      <img src="<%= page.headimg %>" alt="<%= page.title %>" style="width:100%;max-height:420px;object-fit:cover;display:block;border-radius:5px;margin-bottom:20px;">
+    <% } %>
+      <div class="flex items-center" style="gap:16px;margin-bottom:24px;flex-wrap:wrap;">
+        <% var avatar = (theme.avatar || ''); %>
+        <% if (avatar) { %><img class="avatar" src="<%= avatar %>" alt="<%= config.author || config.title %>" style="margin:0;width:72px;height:72px;"><% } %>
+        <div>
+          <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= page.title || '关于' %></h1>
+          <p style="margin:8px 0 0;color:var(--gray);"><%= page.description || config.description || '' %></p>
+        </div>
+      </div>
+      <% var contacts = page.contacts || (theme.about && theme.about.contacts) || (theme.contact && theme.contact.items) || []; %>
+      <% if (contacts.length) { %>
+        <div class="flex flex-wrap" style="gap:10px;margin-bottom:24px;">
+          <% contacts.forEach(function(c){ %>
+            <a class="btn" href="<%= c.url || c.link || '#' %>" target="_blank" rel="noopener" style="text-decoration:none;">
+              <% if (c.icon) { %><i class="<%= c.icon %>" style="margin-right:6px;"></i><% } %><%= c.name || c.title %>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <% if (page.skills && page.skills.length) { %>
+        <div style="margin:0 0 24px;">
+          <h2 style="margin:0 0 12px;font-size:1.1rem;">技能 / 关注</h2>
+          <div class="flex flex-wrap" style="gap:8px;">
+            <% page.skills.forEach(function(s){ %><span class="badge" style="background:var(--bg-secondary);color:var(--text);border:var(--border);padding:6px 10px;"><%= s %></span><% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (page.projects && page.projects.length) { %>
+        <div style="margin:0 0 24px;">
+          <h2 style="margin:0 0 12px;font-size:1.1rem;">项目</h2>
+          <div class="grid gap16">
+            <% page.projects.forEach(function(p){ %>
+              <div class="col12" style="min-width:0;">
+                <a href="<%= p.url || p.link || '#' %>" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit;padding:14px 0;border-top:var(--border);">
+                  <div style="font-weight:700;color:var(--text);"><%= p.name || p.title %></div>
+                  <% if (p.desc || p.description) { %><div style="color:var(--gray);font-size:0.9rem;margin-top:6px;line-height:1.7;"><%= p.desc || p.description %></div><% } %>
+                </a>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (page.timeline && page.timeline.length) { %>
+        <div style="margin:0 0 24px;">
+          <h2 style="margin:0 0 12px;font-size:1.1rem;">时间线</h2>
+          <div style="padding-left:16px;border-left:2px solid var(--theme-color);">
+            <% page.timeline.forEach(function(t){ %>
+              <div style="margin:0 0 14px;">
+                <div style="font-size:0.85rem;color:var(--theme-color);font-weight:600;"><%= t.date || t.time || '' %></div>
+                <div style="color:var(--text);margin-top:4px;line-height:1.75;"><%= t.content || t.title || '' %></div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+    <div class="article-content" style="line-height:1.9;color:var(--text);">
+      <%- page.content %>
+    </div>
+  </article>

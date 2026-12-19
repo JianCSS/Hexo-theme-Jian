@@ -16,8 +16,10 @@ const path = require('path');
 const http = require('http');
 const https = require('https');
 const crypto = require('crypto');
+let _accel; function getAccel(){ if(_accel!==undefined) return _accel; try{_accel=require('./accelerator');}catch(e){_accel=null;} return _accel; }
+let _hexo = null;
 
-function fetchBuffer(url, timeout = 15000, redirects = 0) {
+function fetchBufferRaw(url, timeout = 15000, redirects = 0) {
   return new Promise((resolve) => {
     try {
       if (redirects > 5) return resolve(null);
@@ -26,7 +28,7 @@ function fetchBuffer(url, timeout = 15000, redirects = 0) {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           res.resume();
           const next = new URL(res.headers.location, url).toString();
-          return resolve(fetchBuffer(next, timeout, redirects + 1));
+          return resolve(fetchBufferRaw(next, timeout, redirects + 1));
         }
         if (res.statusCode !== 200) { res.resume(); return resolve(null); }
         const chunks = [];
@@ -37,6 +39,13 @@ function fetchBuffer(url, timeout = 15000, redirects = 0) {
       req.on('timeout', () => { try { req.destroy(); } catch(e) {} resolve(null); });
     } catch (e) { resolve(null); }
   });
+}
+
+function fetchBuffer(url, timeout = 15000, redirects = 0, hexo = null) {
+  const h = hexo || _hexo;
+  const acc = getAccel();
+  if (acc && h) return acc.fetchBufferCached(h, url, timeout, { disk: false, key: 'buf:' + url });
+  return fetchBufferRaw(url, timeout, redirects);
 }
 
 function extFromUrl(u) {
@@ -92,6 +101,7 @@ function collectCssUrls(css) {
 }
 
 hexo.extend.filter.register('after_generate', async function () {
+  _hexo = this;
   const cfg = (this.theme && this.theme.config && this.theme.config.plugins && this.theme.config.plugins.jsd_localize) || {};
   if (!cfg.enable) return;
   const hosts = cfg.hosts || ['cdn.jsdelivr.net'];

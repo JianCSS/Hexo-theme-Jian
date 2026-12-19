@@ -1,0 +1,19 @@
+  <section>
+    <div class="mb32">
+      <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= page.title || '时间线' %></h1>
+      <p style="margin:10px 0 0;color:var(--gray);"><%= page.description || '' %></p>
+    </div>
+    <% var items = page.items || (site.data && site.data.timeline) || []; %>
+    <div style="padding-left:18px;border-left:2px solid var(--theme-color);">
+      <% items.forEach(function(t){ %>
+        <div style="margin:0 0 18px;position:relative;">
+          <div style="font-size:0.85rem;color:var(--theme-color);font-weight:700;"><%= t.date || t.time || '' %></div>
+          <div style="margin-top:4px;color:var(--text);line-height:1.8;"><strong><%= t.title || '' %></strong> <%= t.content || '' %></div>
+        </div>
+      <% }) %>
+    </div>
+    <% if (page.content && page.content.trim()) { %>
+      <div class="article-content" style="margin-top:24px;line-height:1.9;"><%- page.content %></div>
+    <% } %>
+  </section>
+

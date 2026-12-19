@@ -1,0 +1,17 @@
+  <section>
+    <div class="mb32">
+      <h1 style="margin:0;font-size:2rem;line-height:1.25;"><%= page.title || '标签' %></h1>
+      <p style="margin:10px 0 0;color:var(--gray);">共 <%= site.tags.length %> 个标签</p>
+    </div>
+    <div class="flex flex-wrap" style="gap:10px;">
+      <% site.tags.sort('name').each(function(tag){ %>
+        <a class="badge" href="<%- url_for(tag.path) %>" style="text-decoration:none;background:var(--bg-secondary);color:var(--text);border:var(--border);padding:8px 12px;font-size:0.9rem;">
+          # <%= tag.name %> <span style="color:var(--gray);margin-left:4px;"><%= tag.length %></span>
+        </a>
+      <% }) %>
+    </div>
+    <% if (page.content && page.content.trim()) { %>
+      <div class="article-content" style="margin-top:24px;line-height:1.9;"><%- page.content %></div>
+    <% } %>
+  </section>
+
