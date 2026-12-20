@@ -8,7 +8,8 @@
     <% if (page.posts && page.posts.each) { page.posts.each(function (post) { %>
       <article class="post-list-item">
         <h2 class="post-title" style="margin:0;font-size:1.3rem;line-height:1.35;">
-          <a href="<%- url_for(post.path) %>" style="text-decoration:none;color:var(--text);"><%= post.title %></a>
+          <% var postUrl = post.link || url_for(post.path); var postExternal = !!post.link; %>
+          <a href="<%- postUrl %>" style="text-decoration:none;color:var(--text);"<%- postExternal ? ' target="_blank" rel="noopener"' : '' %>><%= post.title %></a><% if (postExternal) { %><i class="bi bi-box-arrow-up-right" style="font-size:0.75em;margin-left:6px;color:var(--gray);"></i><% } %>
         </h2>
         <% if (post.excerpt) { %><div class="post-excerpt" style="margin-top:8px;line-height:1.75;color:var(--gray);"><%- post.excerpt %></div><% } %>
         <div class="post-meta flex flex-wrap" style="gap:12px;margin-top:10px;color:var(--gray);font-size:0.875rem;">

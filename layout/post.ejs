@@ -58,16 +58,93 @@
     </script>
     <script src="<%= tg.js %>"></script>
   <% } %>
-  <% var postToc = toc(page.content, {list_number: false, max_depth: 3, min_depth: 1}); %>
+  <%
+    var _pwdRaw = page.password || page.pass || page.article_password; var _encrypted = !!_pwdRaw;
+    var _payload = '';
+    var _hint = page.password_hint || page.hint || page.pass_hint || '';
+    if (_encrypted) {
+      try {
+        var _crypto = (globalThis.require || (globalThis.process && globalThis.process.mainModule && globalThis.process.mainModule.require))('crypto');
+        var _pwd = String(_pwdRaw);
+        var _key = _crypto.createHash('sha256').update(_pwd).digest();
+        var _iv = _crypto.randomBytes(16);
+        var _cipher = _crypto.createCipheriv('aes-256-cbc', _key, _iv);
+        var _enc = _cipher.update(String(page.content || ''), 'utf8', 'base64');
+        _enc += _cipher.final('base64');
+        _payload = _iv.toString('base64') + ':' + _enc;
+      } catch (_e) { _encrypted = false; _payload = ''; }
+    }
+    var postToc = (!_encrypted ? toc(page.content, {list_number: false, max_depth: 3, min_depth: 1}) : '');
+  %>
   <% if (postToc && postToc.trim()) { %>
     <details class="mobile-toc" style="margin-top:20px;">
       <summary style="cursor:pointer;font-weight:700;color:var(--text);padding:10px 0;"><i class="bi bi-list-ul" style="margin-right:8px;color:var(--theme-color);"></i><%= __('toc') %></summary>
       <div style="padding:8px 0 0 0;line-height:1.8;font-size:0.95rem;"><%- postToc %></div>
     </details>
   <% } %>
+  <% if (_externalLink && !_encrypted) { %>
+    <div class="article-content" style="margin-top:24px;line-height:1.9;">
+      <% if (page.description) { %><p><%= page.description %></p><% } %>
+      <% if (page.excerpt) { %><div><%- page.excerpt %></div><% } %>
+      <% if (!page.description && !page.excerpt) { %><p style="color:var(--gray);">这篇文章是一个外部链接。</p><% } %>
+      <p style="margin-top:20px;">
+        <a class="btn bg-theme" href="<%- _externalLink %>" target="_blank" rel="noopener">前往外部页面 <i class="bi bi-box-arrow-up-right" style="margin-left:6px;"></i></a>
+      </p>
+    </div>
+  <% } else if (_encrypted && _payload) { %>
+    <div class="article-content post-encrypt" id="post-encrypt" style="margin-top:24px;line-height:1.9;">
+      <div class="post-encrypt-box" style="max-width:420px;margin:40px auto;padding:24px;border:var(--border);border-radius:5px;background:var(--bg-secondary);">
+        <h3 style="margin:0 0 8px;font-size:1.1rem;">本文已加密</h3>
+        <p style="margin:0 0 16px;color:var(--gray);font-size:0.9rem;">请输入密码查看内容。<% if (_hint) { %><br>提示：<%= _hint %><% } %></p>
+        <div style="display:flex;gap:8px;">
+          <input id="post-encrypt-input" class="input" type="password" placeholder="密码" style="flex:1;min-width:0;">
+          <button id="post-encrypt-btn" class="btn bg-theme" type="button">解锁</button>
+        </div>
+        <div id="post-encrypt-msg" style="margin-top:10px;color:#dc2626;font-size:0.85rem;display:none;"></div>
+      </div>
+      <div id="post-encrypt-body" data-payload="<%= _payload %>" style="display:none;"></div>
+    </div>
+    <script>
+    (function(){
+      var wrap = document.getElementById('post-encrypt');
+      if (!wrap) return;
+      var btn = document.getElementById('post-encrypt-btn');
+      var input = document.getElementById('post-encrypt-input');
+      var body = document.getElementById('post-encrypt-body');
+      var msg = document.getElementById('post-encrypt-msg');
+      function b64ToBytes(b64){ var bin = atob(b64); var out = new Uint8Array(bin.length); for (var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
+      async function decrypt(){
+        try {
+          msg.style.display='none';
+          var payload = body.getAttribute('data-payload') || '';
+          var parts = payload.split(':');
+          var iv = b64ToBytes(parts[0]);
+          var data = b64ToBytes(parts.slice(1).join(':'));
+          var pwd = input.value || '';
+          var encPwd = new TextEncoder().encode(pwd);
+          var hash = await crypto.subtle.digest('SHA-256', encPwd);
+          var key = await crypto.subtle.importKey('raw', hash, {name:'AES-CBC'}, false, ['decrypt']);
+          var plainBuf = await crypto.subtle.decrypt({name:'AES-CBC', iv: iv}, key, data);
+          var html = new TextDecoder().decode(plainBuf);
+          body.innerHTML = html;
+          body.style.display = '';
+          var box = wrap.querySelector('.post-encrypt-box');
+          if (box) box.style.display = 'none';
+          if (window.Jian && Jian.onload && typeof Jian.onload.run==='function') Jian.onload.run();
+        } catch (e) {
+          msg.textContent = '密码错误，请重试。';
+          msg.style.display = '';
+        }
+      }
+      if (btn) btn.addEventListener('click', decrypt);
+      if (input) input.addEventListener('keydown', function(e){ if(e.key==='Enter') decrypt(); });
+    })();
+    </script>
+  <% } else { %>
   <div class="article-content" style="margin-top:24px;line-height:1.9;">
     <%- page.content %>
   </div>
+  <% } %>
 
   <%
     var bottom = (page.bottom_components || (theme.post && theme.post.bottom) || ['copyright','related']);

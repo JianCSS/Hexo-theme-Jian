@@ -1,0 +1,9 @@
+{
+  "name": "hexo-theme-jian",
+  "version": "1.0.0",
+  "description": "Jian - A general-purpose Hexo theme built with JianCSS v2",
+  "license": "MIT",
+  "dependencies": {
+    "hexo-optimizer-resource": "^0.1.0"
+  }
+}

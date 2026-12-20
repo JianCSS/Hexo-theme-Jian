@@ -23,7 +23,8 @@
         </div>
         <div class="flex flex-col" data-year-items="<%= year %>">
           <% groups[year].forEach(function(post){ %>
-            <a href="<%- url_for(post.path) %>" class="post-list-item" style="display:flex;gap:16px;align-items:baseline;padding:10px 0;text-decoration:none;color:var(--text);border-bottom:var(--border);">
+            <% var postUrl = post.link || url_for(post.path); var postExternal = !!post.link; %>
+            <a href="<%- postUrl %>" class="post-list-item"<%- postExternal ? ' target="_blank" rel="noopener"' : '' %> style="display:flex;gap:16px;align-items:baseline;padding:10px 0;text-decoration:none;color:var(--text);border-bottom:var(--border);">
               <time style="color:var(--gray);font-size:0.875rem;white-space:nowrap;"><%- date(post.date, 'MM-DD') %></time>
               <span style="line-height:1.6;"><%= post.title || '(无标题)' %></span>
             </a>

@@ -1,0 +1,44 @@
+name: Publish Theme
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      # 发布前：更新 JianCSS 子模块版本并推送到仓库，再发布
+      - name: Update JianCSS submodule
+        run: |
+          git submodule update --remote --init --recursive source/css/jian
+          if [ -n "$(git status --short)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add source/css/jian
+            git commit -m "chore: update JianCSS submodule before publish"
+            git push
+          fi
+
+      - name: Publish to npm (Trusted Publisher)
+        run: npm publish --provenance --access public

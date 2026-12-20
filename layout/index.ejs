@@ -18,13 +18,15 @@
 
   <div id="post-list" class="post-list is-list" data-page-current="<%= page.current || 1 %>" data-page-total="<%= page.total || 1 %>" data-page-next="<%= page.next_link ? url_for(page.next_link) : '' %>">
     <% page.posts.each(function (post) { %>
+      <% var postUrl = post.link || url_for(post.path); var postExternal = !!post.link; %>
       <article class="post-list-item">
         <% if (post.headimg) { %>
-          <a href="<%- url_for(post.path) %>" class="post-thumb"><img src="<%= post.headimg %>" alt="<%= post.title %>" loading="lazy"></a>
+          <a href="<%- postUrl %>" class="post-thumb"<%- postExternal ? ' target="_blank" rel="noopener"' : '' %>><img src="<%= post.headimg %>" alt="<%= post.title %>" loading="lazy"></a>
         <% } %>
         <div class="post-body">
           <h2 class="post-title">
-            <a href="<%- url_for(post.path) %>"><%= post.title %></a>
+            <a href="<%- postUrl %>"<%- postExternal ? ' target="_blank" rel="noopener"' : '' %>><%= post.title %></a>
+            <% if (postExternal) { %><i class="bi bi-box-arrow-up-right" style="font-size:0.75em;margin-left:6px;color:var(--gray);vertical-align:middle;"></i><% } %>
             <% if (post.top || post.sticky) { %><span class="badge bg-orange" style="margin-left:8px;">置顶</span><% } %>
           </h2>
           <% if (post.excerpt) { %><div class="post-excerpt"><%- post.excerpt %></div><% } %>

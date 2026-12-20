@@ -1,0 +1,5 @@
+.github/
+.gitignore
+.gitmodules
+node_modules/
+Hexo-theme-Jian-demo/
