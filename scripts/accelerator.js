@@ -1,13 +1,10 @@
 'use strict';
 function load() {
-  const path = require('path');
-  const tries = [
-    () => require('hexo-optimizer-resource/accelerator'),
-    () => require(path.resolve(__dirname, '../../../../hexo-optimizer-resource/accelerator')),
-    () => require(path.resolve(__dirname, '../../../hexo-optimizer-resource/accelerator')),
-    () => require(path.resolve(__dirname, '../../hexo-optimizer-resource/accelerator')),
-  ];
-  for (const t of tries) { try { return t(); } catch (e) {} }
+  try {
+    const pkg = require('hexo-optimizer-resource');
+    return (pkg && (pkg.accelerator || pkg)) || require('hexo-optimizer-resource/accelerator');
+  } catch (e) {}
+  try { return require('hexo-optimizer-resource/accelerator'); } catch (e) {}
   return null;
 }
 const mod = load();

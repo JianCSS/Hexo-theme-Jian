@@ -19,11 +19,10 @@
 
 ## 安装
 
-在 Hexo 站点仓库中将主题添加为子模块（推荐）：
+### npm（推荐）
 
 ```bash
-git submodule add https://github.com/JianCSS/Hexo-theme-Jian.git themes/Jian
-git submodule update --init --recursive
+npm install hexo-theme-jian --save
 ```
 
 在站点 `_config.yml` 中设置：
@@ -32,19 +31,22 @@ git submodule update --init --recursive
 theme: Jian
 ```
 
-更新主题（包含 JianCSS 子模块）：
+> Hexo 默认从 `themes/` 目录读取主题。使用 npm 安装后，请将主题链接/复制到 `themes/Jian`（或在部署流程中处理）。例如：
 
 ```bash
-git submodule update --remote --init --recursive themes/Jian
-git add themes/Jian
-git commit -m "chore: update Jian theme"
+ln -s ../node_modules/hexo-theme-jian themes/Jian
 ```
 
-克隆已有站点时记得初始化子模块：
+更新主题：
 
 ```bash
-git clone --recurse-submodules <your-site-repo>
-# 或者
+npm update hexo-theme-jian
+```
+
+### Git 子模块（可选）
+
+```bash
+git submodule add https://github.com/JianCSS/Hexo-theme-Jian.git themes/Jian
 git submodule update --init --recursive
 ```
 
