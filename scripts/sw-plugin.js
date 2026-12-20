@@ -191,6 +191,32 @@ hexo.extend.generator.register('jian_sw_offline_page', function () {
   };
 });
 
+hexo.extend.generator.register('jian_sw_manage_page', function () {
+  const cfg = getCfg(this);
+  if (!cfg.enable) return [];
+  if (cfg.manage_page === false) return [];
+  var manageUrl = String(cfg.manage_url || '/sw-manage/').trim() || '/sw-manage/';
+  if (manageUrl.charAt(0) !== '/') manageUrl = '/' + manageUrl;
+  var path = manageUrl.replace(/^\//, '').replace(/\/$/, '') + '/index.html';
+  var normalized = path.replace(/index\.html$/, '').replace(/\/$/, '');
+  var pages = this.locals.get('pages').toArray();
+  var has = pages.some(function (p) {
+    var pp = String(p.path || '').replace(/index\.html$/, '').replace(/\/$/, '');
+    return pp === normalized;
+  });
+  if (has) return [];
+  return {
+    path: path,
+    layout: ['sw-manage', 'page'],
+    data: {
+      title: 'SW 管理',
+      description: '管理本站 Service Worker、离线缓存与更新通知。',
+      layout: 'sw-manage',
+      side: []
+    }
+  };
+});
+
 hexo.extend.filter.register('after_render:html', function (str) {
   if (!str || str.indexOf('</body>') === -1) return str;
   const cfg = getCfg(this);

@@ -275,14 +275,13 @@ anti_mirror:
 # Plugins / Appearance / Build
 # =========================
 # =========================
-# Build accelerator (independent component)
+# Build accelerator (hexo-optimizer-resource)
 # =========================
 accelerator:
   enable: true
-  memory: true   # generation-process cache (recommended for CI/Vercel)
-  disk: false    # local disk cache (optional)
-  deep: true     # cache Hexo locals/helpers during generation
-  precompile: true # precompile/cache ejs templates
+  precompile: true
+  engines: [ejs]
+  concurrency: 8
   log_stats: true
 
 plugins:
@@ -310,6 +309,8 @@ plugins:
     enable: false
     offline_url: /offline/   # 离线回退页面地址
     offline_page: true       # 生成默认离线页面（可用 source/offline/index.md + layout: offline 自定义）
+    manage_page: true        # SW 开启后自动生成管理页面
+    manage_url: /sw-manage/  # 管理页面地址
     # 订阅新文章通知（浏览器通知，需用户授权）
     notify:
       enable: true
@@ -333,17 +334,21 @@ background:
 player:
   default_aspect: "16/9"
 
-# Asset optimizer (independent hexo script plugin)
+# Asset optimizer (hexo-optimizer-resource)
 optimizer:
   enable: false
+  concurrency: 8
   minify_html: true
+  minify_js: true
   minify_css: true
-  minify_js: false
-  bundle_js: false         # 合并页面本地 JS（会改变加载方式，按需开启）
-  prune_css: false
+  minify_inline_js: true
+  minify_inline_css: true
   merge_css_props: false
+  prune_css: false
+  bundle_css: true
   css_chunk_kb: 20
-  max_external_js: 10
-  remove_original_assets: false # true: 删除已被优化/合并替换的原始 CSS/JS 资源
+  remove_original_assets: false
   emit_manifest: true
+  max_external_js: 10
+  log_stats: true
 

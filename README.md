@@ -28,13 +28,7 @@ npm install hexo-theme-jian --save
 在站点 `_config.yml` 中设置：
 
 ```yaml
-theme: Jian
-```
-
-> Hexo 默认从 `themes/` 目录读取主题。使用 npm 安装后，请将主题链接/复制到 `themes/Jian`（或在部署流程中处理）。例如：
-
-```bash
-ln -s ../node_modules/hexo-theme-jian themes/Jian
+theme: jian
 ```
 
 更新主题：
@@ -46,7 +40,7 @@ npm update hexo-theme-jian
 ### Git 子模块（可选）
 
 ```bash
-git submodule add https://github.com/JianCSS/Hexo-theme-Jian.git themes/Jian
+git submodule add https://github.com/JianCSS/Hexo-theme-Jian.git themes/jian
 git submodule update --init --recursive
 ```
 
@@ -427,16 +421,46 @@ search:
 - `gallery` / `friend` / `friends`
 - `pandown`（兼容 Volantis 写法）
 
-## 构建优化
+## 构建优化（hexo-optimizer-resource）
 
-`optimizer`（Hexo 生成阶段脚本）支持：
+主题通过 `hexo-optimizer-resource` 提供构建加速与资源优化（`scripts/accelerator.js` / `scripts/optimizer.js` 为包装入口；包本身也可被 Hexo 自动加载）。
 
-- HTML/CSS/JS 压缩
-- 页面级 CSS 分块与合并优化
-- `remove_original_assets: true` 可删除已被优化/合并替换的原始 CSS/JS 资源
-- 资源处理清单（`assets/optimizer-manifest.json`）
+### Accelerator（EJS 预合并/编译缓存）
 
-`plugins.jsd_localize` 支持将 jsDelivr 资源本地化，并递归处理 CSS 中引用的字体/图片等资源（重写为本地绝对路径，避免合并后相对路径失效）。
+```yml
+accelerator:
+  enable: true
+  precompile: true
+  engines: [ejs]
+  concurrency: 8
+  log_stats: true
+```
+
+### Optimizer（HTML/CSS/JS 资源优化）
+
+```yml
+optimizer:
+  enable: true
+  concurrency: 16
+  minify_html: true
+  minify_js: true
+  minify_css: true
+  minify_inline_js: true
+  minify_inline_css: true
+  merge_css_props: false
+  prune_css: false        # 激进选项，可能误删动态 class
+  bundle_css: true
+  css_chunk_kb: 20
+  remove_original_assets: false
+  emit_manifest: true
+  max_external_js: 20
+  log_stats: true
+```
+
+说明：
+- `prune_css` / `remove_original_assets` 为激进选项，启用前建议先本地构建验证。
+- 若已使用 `hexo-minify` 等插件，不要重复压缩同类资源。
+- `plugins.jsd_localize` 支持将 jsDelivr 资源本地化，并递归处理 CSS 中引用的字体/图片等资源（重写为本地绝对路径）。
 
 ## 目录结构
 

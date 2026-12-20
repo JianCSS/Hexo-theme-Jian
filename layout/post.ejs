@@ -59,6 +59,7 @@
     <script src="<%= tg.js %>"></script>
   <% } %>
   <%
+    var _externalLink = page.link || page.external_link || '';
     var _pwdRaw = page.password || page.pass || page.article_password; var _encrypted = !!_pwdRaw;
     var _payload = '';
     var _hint = page.password_hint || page.hint || page.pass_hint || '';

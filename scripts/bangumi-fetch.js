@@ -190,7 +190,7 @@ async function fetchYuc(hexo, cfg) {
   const url = yucUrl(cfg);
   const acc = getAccel();
   let html = '';
-  if (acc && hexo) {
+  if (acc && hexo && typeof acc.fetchTextCached === 'function') {
     html = await acc.fetchTextCached(hexo, url, 15000, { disk: false, key: 'text:' + url });
   } else {
     const buf = await new Promise((resolve) => {

@@ -1,0 +1,146 @@
+<section>
+  <header style="margin-bottom:24px;">
+    <h1 style="margin:0;font-size:2rem;line-height:1.3;"><i class="bi bi-gear" style="margin-right:10px;color:var(--theme-color);"></i><%= page.title || 'SW 管理' %></h1>
+    <p style="margin:10px 0 0;color:var(--gray);">管理本站 Service Worker、离线缓存与更新通知。</p>
+  </header>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+    <div style="padding:18px;border:var(--border);border-radius:5px;background:var(--bg-secondary);">
+      <div style="color:var(--gray);font-size:0.85rem;margin-bottom:6px;">Service Worker</div>
+      <div id="swm-state" style="font-size:1.1rem;font-weight:700;">检测中...</div>
+      <div id="swm-scope" style="margin-top:8px;color:var(--gray);font-size:0.85rem;word-break:break-all;"></div>
+    </div>
+    <div style="padding:18px;border:var(--border);border-radius:5px;background:var(--bg-secondary);">
+      <div style="color:var(--gray);font-size:0.85rem;margin-bottom:6px;">站点版本</div>
+      <div id="swm-version" style="font-size:1.1rem;font-weight:700;">-</div>
+      <div id="swm-build" style="margin-top:8px;color:var(--gray);font-size:0.85rem;"></div>
+    </div>
+    <div style="padding:18px;border:var(--border);border-radius:5px;background:var(--bg-secondary);">
+      <div style="color:var(--gray);font-size:0.85rem;margin-bottom:6px;">新文章通知</div>
+      <div id="swm-notify" style="font-size:1.1rem;font-weight:700;">-</div>
+      <div id="swm-notify-perm" style="margin-top:8px;color:var(--gray);font-size:0.85rem;"></div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;padding:18px;border:var(--border);border-radius:5px;">
+    <h2 style="margin:0 0 14px;font-size:1.1rem;">操作</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="swm-check" type="button"><i class="bi bi-arrow-clockwise" style="margin-right:6px;"></i>检查更新</button>
+      <button class="btn" id="swm-update" type="button"><i class="bi bi-cloud-download" style="margin-right:6px;"></i>应用更新</button>
+      <button class="btn" id="swm-notify-toggle" type="button"><i class="bi bi-bell" style="margin-right:6px;"></i>切换通知</button>
+      <button class="btn" id="swm-clear" type="button"><i class="bi bi-trash3" style="margin-right:6px;"></i>清理缓存</button>
+      <button class="btn" id="swm-unregister" type="button"><i class="bi bi-x-circle" style="margin-right:6px;"></i>注销 SW</button>
+    </div>
+    <p id="swm-msg" style="margin:12px 0 0;color:var(--gray);font-size:0.9rem;"></p>
+  </div>
+
+  <div style="margin-top:20px;padding:18px;border:var(--border);border-radius:5px;">
+    <h2 style="margin:0 0 14px;font-size:1.1rem;">缓存详情</h2>
+    <div id="swm-caches" style="color:var(--gray);font-size:0.9rem;line-height:1.8;">加载中...</div>
+  </div>
+</section>
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function msg(t, ok){ var el=$('swm-msg'); if(!el) return; el.textContent=t; el.style.color = ok===false ? '#dc2626' : (ok===true ? 'var(--theme-color)' : 'var(--gray)'); }
+  function notifyStatus(){
+    var st = (window.Jian && Jian.swNotifyStatus) ? Jian.swNotifyStatus() : {};
+    var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    $('swm-notify').textContent = st.enabled ? '已订阅' : '未订阅';
+    $('swm-notify-perm').textContent = '权限：' + perm;
+  }
+  async function refresh(){
+    if (!('serviceWorker' in navigator)) {
+      $('swm-state').textContent = '浏览器不支持';
+      $('swm-caches').textContent = '不可用';
+      notifyStatus();
+      return;
+    }
+    var reg = await navigator.serviceWorker.getRegistration('/');
+    $('swm-state').textContent = reg ? (navigator.serviceWorker.controller ? '已激活' : '已注册') : '未注册';
+    $('swm-scope').textContent = reg ? ('Scope: ' + reg.scope) : '';
+    try {
+      var r = await fetch('/sw-hash.json?t=' + Date.now(), {cache:'no-store'});
+      if (r && r.ok) {
+        var d = await r.json();
+        $('swm-version').textContent = d.version || '-';
+        $('swm-build').textContent = d.builtAt ? ('构建时间：' + d.builtAt) : '';
+      }
+    } catch(e) {}
+    notifyStatus();
+    try {
+      if (window.caches && caches.keys) {
+        var keys = await caches.keys();
+        if (!keys.length) { $('swm-caches').textContent = '暂无缓存'; return; }
+        var html = '';
+        for (var i=0;i<keys.length;i++){
+          var c = await caches.open(keys[i]);
+          var list = await c.keys();
+          html += '<div style="margin-bottom:8px;"><strong style="color:var(--text);">' + keys[i] + '</strong> <span>(' + list.length + ' 项)</span></div>';
+        }
+        $('swm-caches').innerHTML = html;
+      } else {
+        $('swm-caches').textContent = 'Cache API 不可用';
+      }
+    } catch(e) { $('swm-caches').textContent = '读取失败'; }
+  }
+
+  $('swm-check').addEventListener('click', async function(){
+    msg('正在检查更新...');
+    try {
+      var reg = await navigator.serviceWorker.getRegistration('/');
+      if (reg) await reg.update();
+      if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({type:'CHECK_HASH'});
+      msg('已触发检查。若有新版本将自动更新。', true);
+      setTimeout(refresh, 800);
+    } catch(e) { msg('检查失败：' + e, false); }
+  });
+
+  $('swm-update').addEventListener('click', async function(){
+    msg('正在应用更新...');
+    try {
+      var reg = await navigator.serviceWorker.getRegistration('/');
+      if (reg && reg.waiting) { reg.waiting.postMessage({type:'SKIP_WAITING'}); msg('已通知新 SW 接管。', true); return; }
+      if (reg) await reg.update();
+      location.reload();
+    } catch(e) { msg('更新失败：' + e, false); }
+  });
+
+  $('swm-notify-toggle').addEventListener('click', async function(){
+    if (!window.Jian || !Jian.swSubscribe) { msg('SW 未就绪，请刷新页面后再试。', false); return; }
+    var st = Jian.swNotifyStatus() || {};
+    if (st.enabled) { Jian.swUnsubscribe(); msg('已取消订阅。', true); }
+    else {
+      var r = await Jian.swSubscribe();
+      msg(r && r.ok ? '已订阅新文章通知。' : ('未开启通知：' + ((r && (r.permission||r.reason)) || '未知原因')), !!(r && r.ok));
+    }
+    notifyStatus();
+  });
+
+  $('swm-clear').addEventListener('click', async function(){
+    if (!confirm('确认清理本站 SW 缓存？')) return;
+    msg('正在清理缓存...');
+    try {
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function(k){ return caches.delete(k); }));
+      msg('缓存已清理。', true);
+      refresh();
+    } catch(e) { msg('清理失败：' + e, false); }
+  });
+
+  $('swm-unregister').addEventListener('click', async function(){
+    if (!confirm('确认注销 Service Worker？')) return;
+    msg('正在注销...');
+    try {
+      var regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(function(r){ return r.unregister(); }));
+      if (window.caches && caches.keys) { var keys = await caches.keys(); await Promise.all(keys.map(function(k){ return caches.delete(k); })); }
+      msg('已注销。刷新后将不再使用 SW。', true);
+      refresh();
+    } catch(e) { msg('注销失败：' + e, false); }
+  });
+
+  document.addEventListener('sw:notify-changed', notifyStatus);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh); else refresh();
+})();
+</script>

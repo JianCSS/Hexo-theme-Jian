@@ -44,7 +44,7 @@ function fetchBufferRaw(url, timeout = 15000, redirects = 0) {
 function fetchBuffer(url, timeout = 15000, redirects = 0, hexo = null) {
   const h = hexo || _hexo;
   const acc = getAccel();
-  if (acc && h) return acc.fetchBufferCached(h, url, timeout, { disk: false, key: 'buf:' + url });
+  if (acc && h && typeof acc.fetchBufferCached === 'function') return acc.fetchBufferCached(h, url, timeout, { disk: false, key: 'buf:' + url });
   return fetchBufferRaw(url, timeout, redirects);
 }
 

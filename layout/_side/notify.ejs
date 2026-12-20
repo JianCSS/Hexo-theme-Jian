@@ -8,6 +8,9 @@
       <button type="button" class="btn btn-sm" id="sw-notify-btn" aria-pressed="false">订阅新文章</button>
       <span id="sw-notify-status" style="color:var(--gray);font-size:0.85rem;"></span>
     </div>
+    <% var _swCfg = (theme.plugins && theme.plugins.sw) || {}; var _swManage = (_swCfg.manage_url || '/sw-manage/'); if (_swCfg.manage_page !== false) { %>
+      <div style="margin-top:10px;"><a href="<%- url_for(_swManage) %>" style="font-size:0.85rem;color:var(--gray);text-decoration:none;"><i class="bi bi-gear" style="margin-right:6px;"></i>SW 管理</a></div>
+    <% } %>
   </div>
   <script>
   (function(){
