@@ -4,6 +4,14 @@
   "description": "Jian - A general-purpose Hexo theme built with JianCSS v2",
   "license": "MIT",
   "dependencies": {
-    "hexo-optimizer-resource": "^0.1.0"
-  }
+    "hexo-optimizer-resource": "latest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JianCSS/Hexo-theme-Jian.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JianCSS/Hexo-theme-Jian/issues"
+  },
+  "homepage": "https://github.com/JianCSS/Hexo-theme-Jian#readme"
 }
